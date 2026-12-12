@@ -2,6 +2,7 @@
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| V.9 | 12/12/2026 | BN cấp cứu xếp ca sáng/tối và ngày trực theo giờ hoàn thành case (giờ ra viện/chuyển), chưa xong thì tạm theo giờ vào; nút "✎ Sửa hồ sơ" nổi bật, bấm tên BN cũng mở sửa. |
 | V.8 | 12/12/2026 | Báo cáo chỉ hiện mục có dữ liệu (ẩn dòng trống như Hội chẩn ……, Chuyển viện ……, sinh hiệu chưa đo, thành phần trực trống); phải điền đủ mục có dấu * mới lưu được, ô thiếu tô đỏ + thông báo đầu form. |
 | V.7 | 12/12/2026 | CĐ nhập viện và ra viện cùng giao diện Mã ICD-10 + Tên chẩn đoán (gõ tên bệnh ở ô Mã → tự lấy mã + tên đúng, tên sửa được); khung HOTLINE đỏ luôn hiện (trang báo cáo, PDF, Word); chữ xám đậm hơn; Kho lịch trực theo tháng + lịch sử thay đổi (ngày, vị trí, người cũ → mới) + tải lại Excel; danh mục thuốc lưu phiên bản mỗi lần import. Không cần thay Code.gs. |
 | V.6 | 12/12/2026 | Nền web xanh nhạt; đầu trang màu xanh navy + vàng của bệnh viện; đánh số phiên bản V.1 → V.x. |
