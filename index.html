@@ -10,8 +10,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="icd10.js"></script>
 <style>
-:root{--page:#23326b;--bg:#f6f5f2;--card:#fff;--tx:#1d2440;--mut:#5d6479;--line:#e2dfd8;--navy:#23326b;--gold:#c69c63;--blue:#4c63a6;--grey:#a9b0c4;--red:#b3402f;--grn:#2f7d5b;--hl:#faf3e8;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--page:#141a36;--bg:#11141c;--card:#1a1f2b;--tx:#e8ebf2;--mut:#9aa3b5;--line:#2c3344;--navy:#9aa9e6;--gold:#d8b07a;--blue:#7d9bd0;--grey:#6e7a92;--red:#e0705f;--grn:#5cc39a;--hl:#2d2a1b;color-scheme:dark}}
+:root{--page:#eef3fb;--bg:#f6f5f2;--card:#fff;--tx:#1d2440;--mut:#5d6479;--line:#e2dfd8;--navy:#23326b;--gold:#c69c63;--blue:#4c63a6;--grey:#a9b0c4;--red:#b3402f;--grn:#2f7d5b;--hl:#faf3e8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--page:#11141c;--bg:#11141c;--card:#1a1f2b;--tx:#e8ebf2;--mut:#9aa3b5;--line:#2c3344;--navy:#9aa9e6;--gold:#d8b07a;--blue:#7d9bd0;--grey:#6e7a92;--red:#e0705f;--grn:#5cc39a;--hl:#2d2a1b;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .w{max-width:1100px;margin:0 auto;padding:12px 16px 60px}
@@ -21,7 +21,12 @@ header.top .in{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;alig
 .brand img.logo{height:40px;width:auto}.brand .div{width:1px;height:34px;background:var(--line)}
 .mascot{height:46px;width:auto}
 .empty{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px}.empty img{height:56px}
-header.top{border-bottom:3px solid var(--gold)!important}
+header.top{background:#23326b!important;border-bottom:4px solid #c69c63!important;box-shadow:0 2px 8px rgba(20,30,70,.25)}
+header.top .brand img.logo{background:#fff;border-radius:8px;padding:3px 8px;height:42px}header.top .brand .div{background:#c69c63}
+header.top .brand b{color:#fff}header.top .brand span{color:#d7ddf0}header.top .ver{color:#e2c08f}
+header.top nav button{color:#d7ddf0}header.top nav button:hover{color:#fff;background:rgba(255,255,255,.08)}
+header.top nav button.on{color:#23326b;background:#c69c63;border-color:#c69c63;box-shadow:none}
+header.top .clock{color:#fff}header.top .clock small{color:#e2c08f}header.top .sync{color:#d7ddf0}
 .brand b{color:var(--navy);font-size:16px;display:block;line-height:1.2}.brand span{font-size:12px;color:var(--mut)}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav button{background:none;border:1px solid transparent;color:var(--mut);padding:6px 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px}
@@ -97,7 +102,6 @@ legend{font-weight:600;color:var(--navy);font-size:13.5px;padding:0 6px}
 .hb{height:10px;background:var(--bg);border-radius:4px;overflow:hidden}.hb i{display:block;height:100%;background:var(--navy);border-radius:0 4px 4px 0}
 .hot{color:#c00000;font-weight:700}
 @media(max-width:700px){.cal{grid-template-columns:1fr}.cw,.cd.blank{display:none}.cd{min-height:0}}
-.w>section>h1,.w>section>.bar h1,.w>section>.bar>label,.w>section>.sub,.w>section>.note,.w>section>.bar>.note,#rmStat>h2,#rmStat>.note{color:#fff}
 .w>section>.sub,.w>section>.note,.w>section>.bar>.note,#rmStat>.note{color:#dfe4f5}.w>section>.note a,.w>section>.bar>.note a{color:var(--gold)}
 .clock{font-size:12.5px;color:var(--navy);font-weight:600;white-space:nowrap;text-align:right;line-height:1.25}.clock small{display:block;color:var(--mut);font-weight:400}
 .ver{font-size:11px;color:var(--gold);font-weight:600}
@@ -666,7 +670,7 @@ function renderReport(){
   const ed=edFor(curDate);
   const card=(p,i)=>{const miss=REQ_ED.filter(k=>!String(p[k]??'').trim());const icd=[...(p.icdRa?.length?p.icdRa:p.icdNhap||[])];
     return `<div class="pt ${shiftOf(p.gioVao)}"><div class="h"><span class="sh ${shiftOf(p.gioVao)}">${shiftOf(p.gioVao)==='day'?'☀ Sáng':'☾ Tối'}</span><b>BN ${pad(i+1)}: ${esc(p.hoTen||'(chưa có tên)')}</b><span class="meta">${esc(p.gioiTinh||'')} · ${esc(p.namSinh||'')} · ${esc(p.quocTich||'')} · vào ${esc((p.gioVao||'').slice(11,16))}</span>
-    <span class="tag">${esc(p.ketCuc||'chưa có kết cục')}</span>${p.rev?`<span class="tag" title="Lần cập nhật gần nhất">v${p.rev} · ${fmtVN(p.updatedVN)}${p.updatedBy?' · '+esc(p.updatedBy):''}</span>`:''}${miss.length?`<span class="tag warn" title="${miss.map(k=>REQ_LBL[k]).join(', ')}">thiếu ${miss.length} mục *</span>`:'<span class="tag ok">đủ mục *</span>'}
+    <span class="tag">${esc(p.ketCuc||'chưa có kết cục')}</span>${p.rev?`<span class="tag" title="Lần cập nhật gần nhất">V.${p.rev} · ${fmtVN(p.updatedVN)}${p.updatedBy?' · '+esc(p.updatedBy):''}</span>`:''}${miss.length?`<span class="tag warn" title="${miss.map(k=>REQ_LBL[k]).join(', ')}">thiếu ${miss.length} mục *</span>`:'<span class="tag ok">đủ mục *</span>'}
     <span style="margin-left:auto"></span><button class="btn sec sm" onclick="openED('${p.id}')">Sửa</button><button class="btn dan sm" onclick="delED('${p.id}')">Xoá</button></div>
     <div class="meta">Lí do: ${esc(p.lyDo||'')} · CĐ: ${esc(p.cdRa||p.cdNhap||'')} ${icd.map(c=>`<span class="chip"><b>${esc(c)}</b></span>`).join('')} ${vitalTags(p)}${(p.bd||[]).concat(p.toa||[]).some(x=>/liều|mg\/ngày/.test(x.canhBao||''))?'<span class="tag warn">⚠ cảnh báo liều</span>':''}</div></div>`};
   const day=ed.filter(p=>shiftOf(p.gioVao)==='day'),night=ed.filter(p=>shiftOf(p.gioVao)==='night');
@@ -1034,19 +1038,20 @@ function clearLocal(){if(confirm('Xoá toàn bộ dữ liệu lưu trên trình 
 
 
 /* ===================== Phiên bản & đồng hồ ===================== */
-const APP_VERSION='1.4.0';
+const APP_VERSION='V.6';
 const CHANGELOG=[
- ['1.4.0','12/12/2026','Xử trí ban đầu nhập thuốc từ danh mục + đường dùng; toa thuốc có liều/lần, lần/ngày, đường dùng; cảnh báo liều theo bảng liều tối đa khoa nhập; chẩn đoán ra viện chọn mã ICD → tên tự hiện, sửa được; sinh hiệu trước ra viện; tô đỏ sinh hiệu bất thường; màu riêng ca sáng/ca tối; dashboard lọc chéo kiểu Power BI, % nhập viện, % chuyển viện, % phẫu thuật.'],
- ['1.3.0','12/12/2026','Nền xanh bệnh viện; đồng hồ giờ TP.HCM; ghi phiên bản cho mỗi lần lưu hồ sơ; khung hotline đỏ như mẫu gốc; khu ký "Bác sĩ trực" lấy tên BS Nội trú + BS Cấp cứu; cập nhật ICD-10 từ link/PDF và theo dõi nguồn hằng ngày.'],
- ['1.2.0','12/12/2026','Đọc đúng file "Lịch trực ngoài giờ" của bệnh viện (17 vị trí, dòng vàng = trực 24h); lịch tháng, bảng chi tiết, thống kê số buổi trực; hotline màu đỏ.'],
- ['1.1.0','12/12/2026','Nhận diện SIG (navy/gold, logo, Bé Gòn); in PDF trên giấy tiêu đề SIG; xuất file Word theo layout.docx; 2 chữ ký.'],
- ['1.0.0','12/12/2026','Bản đầu tiên: báo cáo trực, BN cấp cứu/nội trú, lịch trực, ICD-10 tự học, danh mục thuốc, dashboard, lưu Google Sheets.']
+ ['V.6','12/12/2026','Nền web xanh nhạt; đầu trang màu xanh navy + vàng của bệnh viện; đánh số phiên bản dạng V.1 → V.x.'],
+ ['V.5','12/12/2026','Xử trí ban đầu nhập thuốc từ danh mục + đường dùng; toa có liều/lần, lần/ngày, đường dùng; cảnh báo liều theo bảng liều tối đa khoa nhập; chẩn đoán ra viện chọn mã ICD → tên tự hiện, sửa được; sinh hiệu trước ra viện; tô đỏ sinh hiệu bất thường; màu ca sáng/ca tối; dashboard lọc chéo kiểu Power BI, % nhập viện, % chuyển viện, % phẫu thuật.'],
+ ['V.4','12/12/2026','Đồng hồ giờ TP.HCM; ghi số lần lưu + giờ lưu cho mỗi hồ sơ; khung hotline đỏ như mẫu gốc; khu ký "Bác sĩ trực" lấy tên BS Nội trú + BS Cấp cứu; cập nhật ICD-10 từ link/PDF và theo dõi nguồn hằng ngày.'],
+ ['V.3','12/12/2026','Đọc đúng file "Lịch trực ngoài giờ" của bệnh viện (17 vị trí, dòng vàng = trực 24h); lịch tháng, bảng chi tiết, thống kê số buổi trực; hotline màu đỏ.'],
+ ['V.2','12/12/2026','Nhận diện SIG (logo, Bé Gòn); in PDF trên giấy tiêu đề SIG; xuất file Word theo layout.docx.'],
+ ['V.1','12/12/2026','Bản đầu tiên: báo cáo trực, BN cấp cứu/nội trú, lịch trực, ICD-10 tự học, danh mục thuốc, dashboard, lưu Google Sheets.']
 ];
 const THU=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
 function tick(){const n=nowHCM();const dow=THU[new Date(n.slice(0,10)+'T12:00').getDay()];
   $('#clock').innerHTML=`${n.slice(11,19)}<small>${dow}, ${vnDate(n.slice(0,10))} · giờ TP.HCM</small>`}
-function renderVersion(){$('#ver').textContent='v'+APP_VERSION+' · '+CHANGELOG[0][1];
-  const el=$('#changelog');if(el)el.innerHTML='<tr><th>Phiên bản</th><th>Ngày</th><th>Nội dung</th></tr>'+CHANGELOG.map(([v,d,t])=>`<tr><td><b>v${v}</b></td><td>${d}</td><td>${esc(t)}</td></tr>`).join('')}
+function renderVersion(){$('#ver').textContent=APP_VERSION+' · '+CHANGELOG[0][1];
+  const el=$('#changelog');if(el)el.innerHTML='<tr><th>Phiên bản</th><th>Ngày</th><th>Nội dung</th></tr>'+CHANGELOG.map(([v,d,t])=>`<tr><td><b>${v}</b></td><td>${d}</td><td>${esc(t)}</td></tr>`).join('')}
 
 /* ===================== Cập nhật ICD-10 từ nguồn ===================== */
 const ICD_SUGGEST=[['Thông tư 06/2026/TT-BYT – mã hoá bệnh tật theo ICD-10 (Cổng TTĐT Chính phủ)','https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/06-byt.pdf']];
