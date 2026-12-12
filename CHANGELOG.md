@@ -2,6 +2,8 @@
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| V.8 | 12/12/2026 | Báo cáo chỉ hiện mục có dữ liệu (ẩn dòng trống như Hội chẩn ……, Chuyển viện ……, sinh hiệu chưa đo, thành phần trực trống); phải điền đủ mục có dấu * mới lưu được, ô thiếu tô đỏ + thông báo đầu form. |
+| V.7 | 12/12/2026 | CĐ nhập viện và ra viện cùng giao diện Mã ICD-10 + Tên chẩn đoán (gõ tên bệnh ở ô Mã → tự lấy mã + tên đúng, tên sửa được); khung HOTLINE đỏ luôn hiện (trang báo cáo, PDF, Word); chữ xám đậm hơn; Kho lịch trực theo tháng + lịch sử thay đổi (ngày, vị trí, người cũ → mới) + tải lại Excel; danh mục thuốc lưu phiên bản mỗi lần import. Không cần thay Code.gs. |
 | V.6 | 12/12/2026 | Nền web xanh nhạt; đầu trang màu xanh navy + vàng của bệnh viện; đánh số phiên bản V.1 → V.x. |
 | V.5 | 12/12/2026 | Thuốc ở xử trí ban đầu + đường dùng; toa có liều/lần, lần/ngày, đường dùng; cảnh báo liều theo bảng khoa nhập; CĐ ra viện chọn mã ICD → tên tự hiện; sinh hiệu trước ra viện; tô đỏ sinh hiệu bất thường; màu ca sáng/tối; dashboard lọc chéo. |
 | V.4 | 12/12/2026 | Đồng hồ giờ TP.HCM; ghi số lần lưu hồ sơ; khung hotline đỏ; ký "Bác sĩ trực"; cập nhật ICD-10 từ link/PDF (cần thay Code.gs). |
