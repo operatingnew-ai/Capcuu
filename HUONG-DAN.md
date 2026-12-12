@@ -5,7 +5,10 @@
 |---|---|
 | `index.html` | Toàn bộ giao diện: Báo cáo trực, Dashboard, Lịch trực, ICD-10, Danh mục thuốc, Cài đặt |
 | `icd10.js` | Danh mục ICD-10 khởi đầu (~190 mã hay gặp ở Cấp cứu) |
-| `assets/logo.svg` | Logo tạm. Thay bằng logo từ dự án Dashboard vận hành PM |
+| `assets/logo-sig.png`, `favicon.png` | Logo SIG trên đầu trang và tab trình duyệt |
+| `assets/be-gon.gif`, `be-gon.png` | Mascot Bé Gòn (đầu trang, ô trống) |
+| `assets/letterhead.jpg` | Giấy tiêu đề SIG dùng cho bản in / PDF |
+| `assets/report-template.docx` | File layout.docx làm khung cho file Word xuất ra |
 | `apps-script/Code.gs` | Backend lưu dữ liệu vào Google Sheet riêng của khoa |
 
 ## Luồng dữ liệu
@@ -17,13 +20,40 @@ Repo GitHub **không chứa dữ liệu bệnh nhân, link Apps Script hay mã t
 2. Extensions → Apps Script → xoá code mẫu → dán `apps-script/Code.gs` → Save.
 3. Chọn hàm `setup` → Run → cấp quyền (Advanced → Go to project).
 4. Project Settings (bánh răng) → Script Properties → sửa `ACCESS_KEY` thành mã của khoa (vd chuỗi 12+ ký tự).
-5. Deploy → New deployment → Type: Web app → Execute as: **Me** → Who has access: **Anyone** → Deploy → copy URL `.../exec`.
+5. Triển khai thành Web app:
+   1. Góc trên bên phải màn hình Apps Script, bấm nút xanh **Deploy** (Triển khai) → **New deployment** (Tác vụ triển khai mới).
+   2. Cạnh chữ "Select type", bấm **biểu tượng bánh răng** → chọn **Web app** (Ứng dụng web).
+   3. Description: gõ "v1". **Execute as**: chọn **Me** (email của bạn). **Who has access**: chọn **Anyone** (Bất kỳ ai).
+   4. Bấm **Deploy**. Nếu hiện "Authorize access": chọn tài khoản Google → bấm **Advanced** → **Go to ... (unsafe)** → **Allow**. (Cảnh báo này xuất hiện vì script do bạn tự viết, chưa đăng ký với Google.)
+   5. Màn hình hiện **Web app URL** dạng `https://script.google.com/macros/s/.../exec` → bấm **Copy**.
+   - Khi sửa code về sau: Deploy → **Manage deployments** → bút chì → Version: **New version** → Deploy (URL giữ nguyên).
 6. Mở web → Cài đặt → dán URL + ACCESS_KEY → "Lưu & kết nối".
 
-## Bước 2 – GitHub Pages
-1. Tạo repo (nên để **Private** nếu tài khoản có GitHub Pro/Team; Free thì Pages yêu cầu repo Public – vẫn an toàn vì không chứa dữ liệu).
-2. Upload toàn bộ thư mục (giữ nguyên cấu trúc).
-3. Settings → Pages → Source: Deploy from branch → `main` / root → Save. Link dạng `https://<tên>.github.io/<repo>/`.
+## Bước 2 – Đưa web lên GitHub Pages (cho người mới)
+**A. Tạo tài khoản (bỏ qua nếu đã có)**
+1. Vào https://github.com → **Sign up** → nhập email, mật khẩu, username (username sẽ nằm trong link web, vd `nghi-sig`) → xác nhận mã gửi về email.
+
+**B. Tạo repo (kho chứa code)**
+1. Đăng nhập GitHub → góc trên bên phải bấm dấu **+** → **New repository**.
+2. **Repository name**: gõ `capcuu` (chữ thường, không dấu, không khoảng trắng).
+3. Chọn **Public**. (Tài khoản miễn phí chỉ bật được Pages cho repo Public. An toàn vì repo chỉ có giao diện, không có dữ liệu bệnh nhân, link Apps Script hay mã truy cập.)
+4. Tick **Add a README file** → bấm **Create repository**.
+
+**C. Tải file lên**
+1. Trên máy: giải nén `ed-app.zip` (chuột phải → Extract All / Giải nén). Mở thư mục `ed-app`, sẽ thấy: `index.html`, `icd10.js`, `HUONG-DAN.md`, thư mục `assets`, thư mục `apps-script`.
+2. Trong trang repo vừa tạo, bấm **Add file** → **Upload files**.
+3. Chọn tất cả mục bên trong thư mục `ed-app` (Ctrl+A), **kéo thả** vào khung "Drag files here" (dùng Chrome hoặc Edge để kéo được cả thư mục). Lưu ý: kéo các file bên trong, không kéo cả thư mục `ed-app`, và không tải file .zip lên.
+4. Chờ tải xong → kéo xuống dưới bấm **Commit changes**.
+5. Kiểm tra: trang repo phải thấy `index.html` nằm ngay ngoài cùng (không nằm trong thư mục con).
+
+**D. Bật GitHub Pages**
+1. Trong repo bấm tab **Settings** (bánh răng, hàng trên cùng).
+2. Cột trái bấm **Pages**.
+3. Mục **Build and deployment** → Source: **Deploy from a branch**. Branch: chọn **main**, thư mục **/ (root)** → **Save**.
+4. Đợi 1–3 phút, tải lại trang. Phía trên hiện "Your site is live at `https://<username>.github.io/capcuu/`" → bấm **Visit site**.
+5. Mở web → trang **Cài đặt** → dán Web app URL + ACCESS_KEY (Bước 1) → **Lưu & kết nối**. Mỗi máy/điện thoại dùng lần đầu đều cần nhập 1 lần.
+
+**E. Cập nhật về sau**: vào repo → bấm vào file cần thay → biểu tượng ⋯ / thùng rác để xoá, hoặc **Add file → Upload files** tải file mới cùng tên đè lên → **Commit changes**. Web tự cập nhật sau 1–3 phút.
 
 ## Sử dụng hằng ngày
 - **Lịch trực**: import Excel 1 lần/tháng. Báo cáo tự điền tên theo ngày trực.

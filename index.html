@@ -5,19 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Vận hành Khoa Cấp cứu – Báo cáo trực</title>
-<link rel="icon" href="assets/logo.svg">
+<link rel="icon" href="assets/favicon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="icd10.js"></script>
 <style>
-:root{--bg:#f5f6fa;--card:#fff;--tx:#1b2233;--mut:#5d6679;--line:#dde1ea;--navy:#1b2b5b;--gold:#c9a24b;--blue:#5b7db1;--grey:#a9b4c8;--red:#b3402f;--grn:#2f7d5b;--hl:#fff7dc;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#11141c;--card:#1a1f2b;--tx:#e8ebf2;--mut:#9aa3b5;--line:#2c3344;--navy:#8fa6e6;--gold:#d9b45c;--blue:#7d9bd0;--grey:#6e7a92;--red:#e0705f;--grn:#5cc39a;--hl:#2d2a1b;color-scheme:dark}}
+:root{--bg:#f6f5f2;--card:#fff;--tx:#1d2440;--mut:#5d6479;--line:#e2dfd8;--navy:#23326b;--gold:#c69c63;--blue:#4c63a6;--grey:#a9b0c4;--red:#b3402f;--grn:#2f7d5b;--hl:#faf3e8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#11141c;--card:#1a1f2b;--tx:#e8ebf2;--mut:#9aa3b5;--line:#2c3344;--navy:#9aa9e6;--gold:#d8b07a;--blue:#7d9bd0;--grey:#6e7a92;--red:#e0705f;--grn:#5cc39a;--hl:#2d2a1b;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .w{max-width:1100px;margin:0 auto;padding:12px 16px 60px}
 header.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 header.top .in{max-width:1100px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
-.brand img{width:34px;height:34px;border-radius:8px}
+.brand img.logo{height:40px;width:auto}.brand .div{width:1px;height:34px;background:var(--line)}
+.mascot{height:46px;width:auto}
+.empty{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px}.empty img{height:56px}
+header.top{border-bottom:3px solid var(--gold)!important}
 .brand b{color:var(--navy);font-size:16px;display:block;line-height:1.2}.brand span{font-size:12px;color:var(--mut)}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav button{background:none;border:1px solid transparent;color:var(--mut);padding:6px 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px}
@@ -90,7 +94,7 @@ legend{font-weight:600;color:var(--navy);font-size:13.5px;padding:0 6px}
 </head>
 <body>
 <header class="top"><div class="in">
-  <div class="brand"><img id="logo" src="assets/logo.svg" alt=""><div><b id="hosp">Khoa Cấp cứu</b><span>Theo dõi vận hành · Báo cáo tua trực</span></div></div>
+  <div class="brand"><img id="logo" class="logo" src="assets/logo-sig.png" alt="SIG"><span class="div"></span><div><b id="hosp">Khoa Cấp cứu</b><span>Theo dõi vận hành · Báo cáo tua trực</span></div></div>
   <nav id="nav">
     <button data-p="report" class="on">Báo cáo trực</button>
     <button data-p="dash">Dashboard</button>
@@ -99,6 +103,7 @@ legend{font-weight:600;color:var(--navy);font-size:13.5px;padding:0 6px}
     <button data-p="drug">Danh mục thuốc</button>
     <button data-p="set">Cài đặt</button>
   </nav>
+  <img class="mascot" src="assets/be-gon.gif" alt="Bé Gòn" title="Bé Gòn">
   <div class="sync" id="sync"><i></i><span>Chế độ cục bộ</span></div>
 </div></header>
 
@@ -138,9 +143,9 @@ legend{font-weight:600;color:var(--navy);font-size:13.5px;padding:0 6px}
   <div class="c">
     <div class="row r2">
       <div><label>Ghi chú / sự cố trong ca</label><textarea id="rNote" placeholder="Không"></textarea></div>
-      <div><label>Bác sĩ trực ký (ghi rõ họ tên)</label><input id="rSign"><p class="note">Lưu ý: không để trống ô nào (không có thông tin ghi "Không"); mục có dấu * bắt buộc.</p></div>
+      <div><div class="row" style="margin:0"><div><label>BS trực nội trú ký (ghi rõ họ tên)</label><input id="rSign" list="dlStaff"></div><div><label>BS trực Cấp cứu ký (ghi rõ họ tên)</label><input id="rSign2" list="dlStaff"></div></div><p class="note">Lưu ý: không để trống ô nào (không có thông tin ghi "Không"); mục có dấu * bắt buộc.</p></div>
     </div>
-    <div class="bar"><button class="btn" onclick="saveReport()">Lưu báo cáo</button><button class="btn gold" onclick="printReport()">In / Xuất PDF</button><button class="btn sec" onclick="copyText()">Sao chép dạng văn bản (Zalo)</button></div>
+    <div class="bar"><button class="btn" onclick="saveReport()">Lưu báo cáo</button><button class="btn gold" onclick="printReport()">In / Xuất PDF</button><button class="btn sec" onclick="exportDocx()">Tải file Word (.docx)</button><button class="btn sec" onclick="copyText()">Sao chép dạng văn bản (Zalo)</button></div>
   </div>
 </section>
 
@@ -210,7 +215,7 @@ legend{font-weight:600;color:var(--navy);font-size:13.5px;padding:0 6px}
     <p class="note">Trang web trên GitHub chỉ chứa giao diện, không chứa dữ liệu bệnh nhân. Dữ liệu được gửi vào Google Sheet riêng của khoa qua Apps Script. Link và mã truy cập chỉ lưu trên trình duyệt của máy này.</p>
     <div class="row r2"><div><label>Apps Script Web App URL</label><input id="sUrl" placeholder="https://script.google.com/macros/s/.../exec"></div><div><label>Mã truy cập (ACCESS_KEY)</label><input id="sKey" type="password"></div></div>
     <div class="row r2"><div><label>Tên người dùng (ghi vào nhật ký sửa đổi)</label><input id="sUser" placeholder="vd: BS Đức Huy"></div><div><label>Tên bệnh viện / khoa (hiện trên đầu trang & bản in)</label><input id="sHosp" placeholder="Khoa Cấp cứu"></div></div>
-    <div class="row r2"><div><label>Hotline cấp cứu</label><input id="sHot" placeholder="0986 690 431"></div><div><label>Link logo (để trống dùng logo mặc định)</label><input id="sLogo" placeholder="assets/logo.png"></div></div>
+    <div class="row r2"><div><label>Hotline cấp cứu</label><input id="sHot" placeholder="0986 690 431"></div><div><label>Link logo (để trống dùng logo mặc định)</label><input id="sLogo" placeholder="assets/logo-sig.png"></div></div>
     <div class="bar"><button class="btn" onclick="saveSettings()">Lưu & kết nối</button><button class="btn sec" onclick="syncAll()">Đồng bộ lại</button><span id="setMsg" class="note"></span></div>
   </div>
   <div class="c">
@@ -498,14 +503,14 @@ const CNT=[['kham','Tổng số BN khám, vào cấp cứu'],['xuat','Tổng s�
 function fillTeamFromRoster(force){const ro=rosterFor(curDate),rep=reportFor(curDate);
   TEAM.forEach(([k])=>{const el=$('#t-'+k);if(force||!rep.team||rep.team[k]===undefined)el.value=ro?.[k]||rep.team?.[k]||'';});
   $('#rosterTag').className='tag '+(ro?'ok':'warn');$('#rosterTag').textContent=ro?'Đã khớp lịch trực':'Chưa có lịch trực ngày này';
-  if(!$('#rSign').value)$('#rSign').value=$('#t-noiTru').value;
+  if(!$('#rSign').value)$('#rSign').value=$('#t-noiTru').value;if(!$('#rSign2').value)$('#rSign2').value=$('#t-capCuu').value;
   if(force)toast(ro?'Đã lấy tên từ lịch trực':'Không có lịch trực cho ngày này')}
 function renderReport(){
   $('#rDate').value=curDate;$('#rRange').textContent=`Báo cáo cả 24 giờ: từ 07h30 ngày ${vnDate(curDate)} đến 07h30 ngày ${vnDate(addDays(curDate,1))}`+(CFG.hot?` · Hotline cấp cứu: ${CFG.hot}`:'');
   const rep=reportFor(curDate);
   $('#team').innerHTML=TEAM.map(([k,l])=>`<div><label>${l}</label><input id="t-${k}" list="dlStaff" value="${esc(rep.team?.[k]||'')}"></div>`).join('');
   fillTeamFromRoster(false);
-  $('#rNote').value=rep.note||'';$('#rSign').value=rep.sign||$('#t-noiTru').value||'';
+  $('#rNote').value=rep.note||'';$('#rSign').value=rep.sign||$('#t-noiTru').value||'';$('#rSign2').value=rep.sign2||$('#t-capCuu').value||'';
   const {r,auto}=counts(curDate);
   $('#counts').innerHTML=CNT.map(([k,l])=>`<div class="kp"><b>${pad(r[k])}</b><span>${l}${r[k]!==auto[k]?' <span class="tag warn">ghi đè</span>':''}</span></div>`).join('');
   const ed=edFor(curDate);
@@ -515,17 +520,17 @@ function renderReport(){
     <span style="margin-left:auto"></span><button class="btn sec sm" onclick="openED('${p.id}')">Sửa</button><button class="btn dan sm" onclick="delED('${p.id}')">Xoá</button></div>
     <div class="meta">Lí do: ${esc(p.lyDo||'')} · CĐ: ${esc(p.cdRa||p.cdNhap||'')} ${icd.map(c=>`<span class="chip"><b>${esc(c)}</b></span>`).join('')}</div></div>`};
   const day=ed.filter(p=>shiftOf(p.gioVao)==='day'),night=ed.filter(p=>shiftOf(p.gioVao)==='night');
-  $('#listDay').innerHTML=day.map((p,i)=>card(p,i)).join('')||'<p class="note">Không</p>';
-  $('#listNight').innerHTML=night.map((p,i)=>card(p,day.length+i)).join('')||'<p class="note">Không</p>';
+  $('#listDay').innerHTML=day.map((p,i)=>card(p,i)).join('')||EMPTY;
+  $('#listNight').innerHTML=night.map((p,i)=>card(p,day.length+i)).join('')||EMPTY;
   const inp=inpFor(curDate);
   $('#listInp').innerHTML=inp.map((p,i)=>{const dd=p.daily?.[curDate];const out=p.trangThai&&p.trangThai!=='Đang điều trị'&&p.ngayRa===curDate;
     return `<div class="pt inp"><div class="h"><b>${out?'NB nội trú '+esc(p.trangThai.toLowerCase()):'NB nội trú '+(i+1)}: ${esc(p.hoTen)}</b><span class="meta">${esc(p.gioiTinh||'')} · ${esc(p.namSinh||'')} · ${esc(p.quocTich||'')} · vào ${esc(vnDT(p.gioVao))}</span>
     ${dd?'<span class="tag ok">đã cập nhật hôm nay</span>':'<span class="tag warn">chưa cập nhật diễn biến</span>'}<span style="margin-left:auto"></span><button class="btn sec sm" onclick="openInp('${p.id}')">Cập nhật</button><button class="btn dan sm" onclick="delInp('${p.id}')">Xoá</button></div>
-    <div class="meta">CĐ vào viện: ${esc(p.cdVao||'')} ${(p.icdVao||[]).map(c=>`<span class="chip"><b>${esc(c)}</b></span>`).join('')}</div></div>`}).join('')||'<p class="note">Không</p>';
+    <div class="meta">CĐ vào viện: ${esc(p.cdVao||'')} ${(p.icdVao||[]).map(c=>`<span class="chip"><b>${esc(c)}</b></span>`).join('')}</div></div>`}).join('')||EMPTY;
 }
 function shiftDate(n){curDate=addDays(curDate,n);renderReport()}
 $('#rDate').onchange=e=>{curDate=e.target.value;renderReport()};
-async function saveReport(){const rep=reportFor(curDate);rep.team={};TEAM.forEach(([k])=>rep.team[k]=$('#t-'+k).value.trim());rep.note=$('#rNote').value;rep.sign=$('#rSign').value;
+async function saveReport(){const rep=reportFor(curDate);rep.team={};TEAM.forEach(([k])=>rep.team[k]=$('#t-'+k).value.trim());rep.note=$('#rNote').value;rep.sign=$('#rSign').value;rep.sign2=$('#rSign2').value;
   rep.counts=counts(curDate).r;await save('Reports',rep);toast('Đã lưu báo cáo '+vnDate(curDate))}
 function editCounts(){const rep=reportFor(curDate),{auto}=counts(curDate);$('#cntForm').innerHTML=CNT.map(([k,l])=>`<div><label>${l} (tự tính: ${auto[k]})</label><input type="number" id="c-${k}" value="${rep.override?.[k]??''}"></div>`).join('');dlgCnt.showModal()}
 async function saveCounts(){const rep=reportFor(curDate);rep.override={};CNT.forEach(([k])=>{const v=$('#c-'+k).value;if(v!=='')rep.override[k]=+v});
@@ -585,43 +590,129 @@ async function saveInp(){const f=$('#fInp'),o=formGet(f);if(!o.hoTen||!o.gioVao)
 async function delInp(id){if(!confirm('Xoá hồ sơ nội trú này?'))return;await remove('Inpatients',id);renderReport()}
 
 /* ===================== In / văn bản ===================== */
+const EMPTY='<div class="empty"><img src="assets/be-gon.png" alt="">Không có bệnh nhân</div>';
 const ck=(on,t)=>(on?'☒':'☐')+' '+t;
-function reportHTML(){
-  const rep=reportFor(curDate),ed=edFor(curDate),inp=inpFor(curDate),{r}=counts(curDate);const team={};TEAM.forEach(([k])=>team[k]=$('#t-'+k).value);
-  const tr=(a,b)=>`<tr><th>${a}</th><td>${b}</td></tr>`;const nl=s=>esc(s||'Không').replace(/\n/g,'<br>');
-  const edBlock=(p,i)=>`<h4>BỆNH NHÂN ${pad(i+1)}:</h4><table>
-   ${tr('Họ tên, giới tính, năm sinh, quốc tịch *',`Họ tên: <b>${esc(p.hoTen)}</b><br>${ck(p.gioiTinh==='Nam','Nam')} ${ck(p.gioiTinh==='Nữ','Nữ')} &nbsp; Năm sinh: ${esc(p.namSinh)} &nbsp; Quốc tịch: ${esc(p.quocTich)}`)}
-   ${tr('Giờ vào viện *',vnDT(p.gioVao))}${tr('Lí do vào viện *',nl(p.lyDo))}
-   ${tr('Sinh hiệu',`Huyết áp: ${esc(p.ha||'…')} mmHg &nbsp; Nhịp thở: ${esc(p.nhipTho||'…')} lần/phút<br>Mạch: ${esc(p.mach||'…')} lần/phút &nbsp; SpO₂: ${esc(p.spo2||'…')}% /${esc(p.spo2Mode||'KT')} &nbsp; Nhiệt độ: ${esc(p.nhietDo||'…')}°C<br>Chiều cao: ${esc(p.chieuCao||'…')} cm &nbsp; Cân nặng: ${esc(p.canNang||'…')} kg`)}
-   ${tr('Lâm sàng *',nl(p.lamSang)+(p.khamLS?'<br>Khám lâm sàng: '+nl(p.khamLS):''))}${tr('Xử trí ban đầu',nl(p.xuTriBD))}${tr('Cận lâm sàng: Xét nghiệm máu, XQ, …',nl(p.cls))}
-   ${tr('Hội chẩn on-call *',`${ck(p.hoiChan==='Không','Không')} ${ck(p.hoiChan==='Có','Có')} – chuyên khoa: ${esc(p.hcCK||'……')}<br>BS hội chẩn: ${esc(p.hcBS||'……')} &nbsp; Giờ gọi: ${esc(p.hcGio||'……')}<br>Gọi qua hotline bệnh viện: ${ck(p.hcHotline==='Có','Có')} ${ck(p.hcHotline==='Không','Không')}`)}
-   ${tr('Chẩn đoán nhập viện *',nl(p.cdNhap)+((p.icdNhap||[]).length?` <i>(ICD-10: ${p.icdNhap.join('; ')})</i>`:''))}
-   ${tr('Xử trí *',`• Chẩn đoán ra viện / chuyển khoa: ${nl(p.cdRa)}${(p.icdRa||[]).length?` <i>(ICD-10: ${p.icdRa.join('; ')})</i>`:''}<br>• Ngày giờ ra viện / chuyển: ${vnDT(p.gioRa)||'……'}<br>
-     ${ck(p.ketCuc==='Ra viện','Ra viện')} ${ck(p.ketCuc==='Xin về','Xin về')} ${ck(p.ketCuc==='Chuyển khoa'||p.ketCuc==='Nhập nội trú','Chuyển khoa: '+(p.ketCuc==='Nhập nội trú'?'Nội trú':p.ketCuc==='Chuyển khoa'?esc(p.noiChuyen):'……'))} ${ck(p.ketCuc==='Chuyển viện','Chuyển viện: '+(p.ketCuc==='Chuyển viện'?esc(p.noiChuyen):'……'))}${p.ketCuc==='Đang theo dõi'?' <b>(Đang theo dõi)</b>':''}<br>
-     • Diễn biến trước ra viện (sinh hiệu): ${nl(p.dienBienRa)}<br>• Xử trí / toa thuốc: ${(p.toa||[]).map(x=>`<br>&nbsp;&nbsp;${esc(x.ten)} x ${esc(x.sl)} ${esc(x.dv)} ${esc(x.cach)}`).join('')}${p.toaText?'<br>&nbsp;&nbsp;'+esc(p.toaText):''}${!(p.toa||[]).length&&!p.toaText?'Không':''}<br>
-     • Tái khám: ${ck(p.taiKham==='Không hẹn','Không hẹn')} ${ck(p.taiKham==='Đã hẹn','Đã hẹn ngày '+(p.ngayTaiKham?vnDate(p.ngayTaiKham):'……'))}<br>• Dặn dò: ${nl(p.danDo)}`)}</table>`;
-  const inpBlock=(p,i)=>{const d=p.daily?.[curDate]||{};const out=p.trangThai!=='Đang điều trị'&&p.ngayRa===curDate;return `<h4>NGƯỜI BỆNH NỘI TRÚ ${out?esc(p.trangThai.toUpperCase()):i+1}</h4><table>
-   ${tr('Họ tên, giới tính, năm sinh, quốc tịch *',`Họ tên: <b>${esc(p.hoTen)}</b><br>${ck(p.gioiTinh==='Nam','Nam')} ${ck(p.gioiTinh==='Nữ','Nữ')} &nbsp; Năm sinh: ${esc(p.namSinh)} &nbsp; Quốc tịch: ${esc(p.quocTich)}`)}
-   ${tr('Giờ vào viện *',vnDT(p.gioVao))}${tr('Chẩn đoán vào viện *',nl(p.cdVao)+((p.icdVao||[]).length?` <i>(ICD-10: ${p.icdVao.join('; ')})</i>`:''))}
-   ${out?'':tr('Diễn biến & sinh hiệu hiện tại *',nl(d.dienBien)+`<br>Huyết áp: ${esc(d.ha||'…')} mmHg, Mạch: ${esc(d.mach||'…')} lần/phút, Nhiệt độ: ${esc(d.nhietDo||'…')}°C, SpO₂: ${esc(d.spo2||'…')}%`)+tr('Xử trí & theo dõi tiếp theo *',nl(d.xuTri))}</table>`};
+/* ---- Mô hình báo cáo dùng chung cho bản in (PDF) và file Word ---- */
+// line = mảng [text, style] với style chứa 'b' (đậm) / 'i' (nghiêng); value = mảng line
+const L=(...runs)=>runs.map(r=>typeof r==='string'?[r,'']:r);
+const txtLines=s=>String(s||'Không').split('\n').map(x=>L(x));
+function reportModel(){
+  const ed=edFor(curDate),inp=inpFor(curDate),{r}=counts(curDate);const team={};TEAM.forEach(([k])=>team[k]=$('#t-'+k).value);
+  const B=[];const kv=rows=>B.push({t:'kv',rows});
+  const icdTxt=a=>(a||[]).length?[' (ICD-10: '+a.join('; ')+')','i']:['',''];
+  B.push({t:'title',text:'BÁO CÁO TUA TRỰC LÂM SÀNG'});
+  B.push({t:'center',lines:[L(['NGÀY: '+vnDate(curDate),'b'],' (báo cáo cả 24 giờ: từ 07h30 hôm nay đến 07h30 hôm sau)')]});
+  if(CFG.hot)B.push({t:'center',lines:[L(['HOTLINE CẤP CỨU: '+CFG.hot,'b']),L(['Bắt buộc dùng hotline bệnh viện để gọi hội chẩn trong trường hợp cấp cứu.','i'])]});
+  B.push({t:'band',text:'THÀNH PHẦN TUA TRỰC'});
+  kv([['Trực lãnh đạo (on-call)',[L(team.lanhDao)]],['Trực chuyên môn (on-call)',[L(team.chuyenMon)]],
+      ['Trực on-call chuyên khoa',[L('Nội tổng quát: '+team.noi),L('Ngoại tổng quát: '+team.ngoai),L('Chấn thương chỉnh hình: '+team.ctch),L('Tai mũi họng: '+team.tmh)]],
+      ['Bác sĩ trực nội trú (trưởng tua)',[L(team.noiTru)]],['Bác sĩ trực Cấp cứu',[L(team.capCuu)]],['Điều dưỡng',[L(team.dieuDuong)]],
+      ['KTV gây mê, dụng cụ',[L(team.ktvGM)]],['Xét nghiệm',[L(team.xetNghiem)]],['CĐHA',[L(team.cdha)]]]);
+  B.push({t:'band',text:'TÌNH HÌNH NGƯỜI BỆNH'});
+  B.push({t:'counts',heads:CNT.map(c=>c[1].toUpperCase()),vals:CNT.map(c=>pad(r[c[0]]))});
+  const hc=p=>[L(ck(p.hoiChan==='Không','Không')+'   '+ck(p.hoiChan==='Có','Có')+' – chuyên khoa: '+(p.hcCK||'……')),L('BS hội chẩn: '+(p.hcBS||'……')+'   Giờ gọi: '+(p.hcGio||'……')),L('Gọi qua hotline bệnh viện: '+ck(p.hcHotline==='Có','Có')+'   '+ck(p.hcHotline==='Không','Không'))];
+  const hanhChanh=p=>[L('Họ tên: ',[p.hoTen||'','b']),L(ck(p.gioiTinh==='Nam','Nam')+'   '+ck(p.gioiTinh==='Nữ','Nữ')+'    Năm sinh: '+(p.namSinh||'')+'    Quốc tịch: '+(p.quocTich||''))];
+  const edBlock=(p,i)=>{B.push({t:'h',text:'BỆNH NHÂN '+pad(i+1)+':'});
+    const kc=p.ketCuc||'';
+    const xt=[L('• Chẩn đoán ra viện / chuyển khoa: '+(p.cdRa||'Không'),icdTxt(p.icdRa)),L('• Ngày giờ ra viện / chuyển: '+(vnDT(p.gioRa)||'……')),
+      L(ck(kc==='Ra viện','Ra viện')+'   '+ck(kc==='Xin về','Xin về')+'   '+ck(kc==='Chuyển khoa'||kc==='Nhập nội trú','Chuyển khoa: '+(kc==='Nhập nội trú'?'Nội trú':kc==='Chuyển khoa'?p.noiChuyen||'':'……'))+(kc==='Đang theo dõi'?'   (Đang theo dõi)':kc==='Tử vong'?'   (Tử vong)':'')),
+      L(ck(kc==='Chuyển viện','Chuyển viện: '+(kc==='Chuyển viện'?p.noiChuyen||'':'……'))),
+      L('• Diễn biến trước ra viện (sinh hiệu): '+(p.dienBienRa||'Không')),L('• Xử trí / toa thuốc:'+((p.toa||[]).length||p.toaText?'':' Không')),
+      ...(p.toa||[]).map(x=>L('    '+[x.ten,'x',x.sl,x.dv,x.cach].filter(Boolean).join(' '))),...(p.toaText?[L('    '+p.toaText)]:[]),
+      L('• Tái khám: '+ck(p.taiKham==='Không hẹn','Không hẹn')+'   '+ck(p.taiKham==='Đã hẹn','Đã hẹn ngày '+(p.ngayTaiKham?vnDate(p.ngayTaiKham):'……/……/20……'))),
+      L('• Dặn dò: '+(p.danDo||'Không'))];
+    kv([['Họ tên, giới tính, năm sinh, quốc tịch *',hanhChanh(p)],['Giờ vào viện *',[L(vnDT(p.gioVao))]],['Lí do vào viện *',txtLines(p.lyDo)],
+      ['Sinh hiệu',[L('Huyết áp: '+(p.ha||'…')+' mmHg     Nhịp thở: '+(p.nhipTho||'…')+' lần/phút'),L('Mạch: '+(p.mach||'…')+' lần/phút     SpO₂: '+(p.spo2||'…')+'% /'+(p.spo2Mode||'KT')+'     Nhiệt độ: '+(p.nhietDo||'…')+'°C'),L('Chiều cao: '+(p.chieuCao||'…')+' cm     Cân nặng: '+(p.canNang||'…')+' kg')]],
+      ['Lâm sàng *',[L(['Tóm tắt quá trình bệnh lý và diễn biến lâm sàng:','i']),...txtLines(p.lamSang),...(p.khamLS?[L(['Khám lâm sàng: ','b'],p.khamLS)]:[])]],
+      ['Xử trí ban đầu',txtLines(p.xuTriBD)],['Cận lâm sàng: Xét nghiệm máu, XQ, …',txtLines(p.cls)],['Hội chẩn on-call *',hc(p)],
+      ['Chẩn đoán nhập viện *',[L(p.cdNhap||'Không',icdTxt(p.icdNhap))]],['Xử trí *',xt]])};
   const day=ed.filter(p=>shiftOf(p.gioVao)==='day'),night=ed.filter(p=>shiftOf(p.gioVao)==='night');
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Báo cáo trực ${vnDate(curDate)}</title><style>
-   body{font:13px/1.45 "Times New Roman",serif;color:#000;max-width:800px;margin:20px auto}h2,h3{text-align:center;margin:6px 0}h3{background:#1b2b5b;color:#fff;padding:4px;font-size:13px}h4{margin:14px 0 4px}
-   table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:4px 6px;vertical-align:top;text-align:left}th{width:32%;font-weight:600;background:#f3f3f3}
-   .cnt td{text-align:center;font-weight:700;font-size:15px}.cnt th{text-align:center;width:25%}.sign{text-align:right;margin-top:24px}</style></head><body>
-   <h2>BÁO CÁO TUA TRỰC LÂM SÀNG</h2><p style="text-align:center">${esc(CFG.hosp||'')}<br>NGÀY: ${vnDate(curDate)} (báo cáo cả 24 giờ: từ 07h30 hôm nay đến 07h30 hôm sau)</p>
-   ${CFG.hot?`<p style="text-align:center"><b>HOTLINE CẤP CỨU: ${esc(CFG.hot)}</b><br><i>Bắt buộc dùng hotline bệnh viện để gọi hội chẩn trong trường hợp cấp cứu.</i></p>`:''}
-   <h3>THÀNH PHẦN TUA TRỰC</h3><table>${tr('Trực lãnh đạo (on-call)',esc(team.lanhDao))}${tr('Trực chuyên môn (on-call)',esc(team.chuyenMon))}
-   ${tr('Trực on-call chuyên khoa',`Nội tổng quát: ${esc(team.noi)}<br>Ngoại tổng quát: ${esc(team.ngoai)}<br>Chấn thương chỉnh hình: ${esc(team.ctch)}<br>Tai mũi họng: ${esc(team.tmh)}`)}
-   ${tr('Bác sĩ trực nội trú (trưởng tua)',esc(team.noiTru))}${tr('Bác sĩ trực Cấp cứu',esc(team.capCuu))}${tr('Điều dưỡng',esc(team.dieuDuong))}${tr('KTV gây mê, dụng cụ',esc(team.ktvGM))}${tr('Xét nghiệm',esc(team.xetNghiem))}${tr('CĐHA',esc(team.cdha))}</table>
-   <h3>TÌNH HÌNH NGƯỜI BỆNH</h3><table class="cnt"><tr>${CNT.map(c=>`<th>${c[1].toUpperCase()}</th>`).join('')}</tr><tr>${CNT.map(c=>`<td>${pad(r[c[0]])}</td>`).join('')}</tr></table>
-   <h3>BỆNH NHÂN VÀO CẤP CỨU TỪ 07H30–16H30</h3>${day.map((p,i)=>edBlock(p,i)).join('')||'<p>Không</p>'}
-   <h3>BỆNH NHÂN VÀO CẤP CỨU TỪ 16H30–07H30 HÔM SAU</h3>${night.map((p,i)=>edBlock(p,day.length+i)).join('')||'<p>Không</p>'}
-   <h3>BỆNH NHÂN NỘI TRÚ</h3>${inp.map(inpBlock).join('')||'<p>Không</p>'}
-   ${$('#rNote').value?`<h4>Ghi chú</h4><p>${nl($('#rNote').value)}</p>`:''}
-   <p><i>Lưu ý: không để trống ô nào (không có thông tin ghi "Không"); mục có dấu * bắt buộc.</i></p>
-   <div class="sign"><b>BÁC SĨ TRỰC</b><br><i>(Ký, ghi rõ họ tên)</i><br><br><br><b>${esc(($('#rSign').value||'').toUpperCase())}</b></div></body></html>`}
-function printReport(){const w=window.open('','_blank');w.document.write(reportHTML());w.document.close();setTimeout(()=>w.print(),400)}
+  B.push({t:'band',text:'BỆNH NHÂN VÀO CẤP CỨU TỪ 07H30–16H30'});day.length?day.forEach(edBlock):B.push({t:'p',lines:[L('Không')]});
+  B.push({t:'band',text:'BỆNH NHÂN VÀO CẤP CỨU TỪ 16H30–07H30 HÔM SAU'});night.length?night.forEach((p,i)=>edBlock(p,day.length+i)):B.push({t:'p',lines:[L('Không')]});
+  B.push({t:'band',text:'BỆNH NHÂN NỘI TRÚ'});
+  if(!inp.length)B.push({t:'p',lines:[L('Không')]});
+  inp.forEach((p,i)=>{const d=p.daily?.[curDate]||{};const out=p.trangThai!=='Đang điều trị'&&p.ngayRa===curDate;
+    B.push({t:'h',text:'NGƯỜI BỆNH NỘI TRÚ '+(out?(p.trangThai||'').toUpperCase():i+1)});
+    const rows=[['Họ tên, giới tính, năm sinh, quốc tịch *',hanhChanh(p)],['Giờ vào viện *',[L(vnDT(p.gioVao))]],['Chẩn đoán vào viện *',[L(p.cdVao||'Không',icdTxt(p.icdVao))]]];
+    if(!out)rows.push(['Diễn biến & sinh hiệu hiện tại *',[...txtLines(d.dienBien),L('Huyết áp: '+(d.ha||'…')+' mmHg, Mạch: '+(d.mach||'…')+' lần/phút, Nhiệt độ: '+(d.nhietDo||'…')+'°C, SpO₂: '+(d.spo2||'…')+'%')]],['Xử trí & theo dõi tiếp theo *',txtLines(d.xuTri)]);
+    kv(rows)});
+  if($('#rNote').value.trim()){B.push({t:'h',text:'GHI CHÚ / SỰ CỐ TRONG CA'});B.push({t:'p',lines:txtLines($('#rNote').value)})}
+  B.push({t:'p',lines:[L(['Lưu ý: không để trống ô nào (không có thông tin ghi "Không"); mục có dấu * bắt buộc.','i'])]});
+  B.push({t:'sign',cols:[['BÁC SĨ TRỰC NỘI TRÚ',$('#rSign').value],['BÁC SĨ TRỰC CẤP CỨU',$('#rSign2').value]]});
+  return B;
+}
+
+/* ---- Bản in / PDF: dùng giấy tiêu đề SIG (assets/letterhead.jpg) ---- */
+function reportHTML(){
+  const abs=u=>new URL(u,location.href).href;
+  const run=([t,st])=>{let h=esc(t);if(st.includes('b'))h='<b>'+h+'</b>';if(st.includes('i'))h='<i>'+h+'</i>';return h};
+  const lines=ls=>ls.map(l=>l.map(run).join('')).join('<br>');
+  const body=reportModel().map(b=>{
+    if(b.t==='title')return `<h1>${esc(b.text)}</h1>`;
+    if(b.t==='center')return `<p class="c">${lines(b.lines)}</p>`;
+    if(b.t==='band')return `<div class="band">${esc(b.text)}</div>`;
+    if(b.t==='h')return `<h4>${esc(b.text)}</h4>`;
+    if(b.t==='p')return `<p>${lines(b.lines)}</p>`;
+    if(b.t==='kv')return `<table class="kv">${b.rows.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${lines(v)}</td></tr>`).join('')}</table>`;
+    if(b.t==='counts')return `<table class="cnt"><tr>${b.heads.map(h=>`<th>${esc(h)}</th>`).join('')}</tr><tr>${b.vals.map(v=>`<td>${esc(v)}</td>`).join('')}</tr></table>`;
+    if(b.t==='sign')return `<table class="sign"><tr>${b.cols.map(([t,n])=>`<td><b>${esc(t)}</b><br><i>(Ký, ghi rõ họ tên)</i><div class="sp"></div><b>${esc((n||'').toUpperCase())}</b></td>`).join('')}</tr></table>`;
+  }).join('');
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Báo cáo trực ${vnDate(curDate)}</title><style>
+  @page{size:A4;margin:0}
+  *{box-sizing:border-box}html,body{margin:0}
+  body{font:11.5pt/1.4 "Times New Roman",serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bg{position:fixed;top:0;left:0;width:210mm;height:297mm;z-index:-1}
+  table.page{width:210mm;border-collapse:collapse}.page>thead td{height:32mm}.page>tfoot td{height:24mm}.page>tbody>tr>td{padding:0 19mm}
+  h1{text-align:center;color:#23326b;font-size:17pt;margin:0 0 2mm;letter-spacing:.3px}
+  p{margin:1.5mm 0}p.c{text-align:center}
+  .band{background:#23326b;color:#fff;font-weight:700;text-align:center;padding:1.2mm;margin:4mm 0 2mm;font-size:11pt;break-after:avoid}
+  h4{color:#23326b;margin:3.5mm 0 1.2mm;font-size:11.5pt;break-after:avoid}
+  table.kv,table.cnt{width:100%;border-collapse:collapse}.kv th,.kv td,.cnt th,.cnt td{border:1px solid #8c8c8c;padding:1.2mm 2mm;vertical-align:top;text-align:left}
+  .kv th{width:31%;font-weight:700;background:#f4eee4}.kv tr{break-inside:avoid}
+  .cnt th{text-align:center;font-size:9.5pt;background:#f4eee4;width:25%}.cnt td{text-align:center;font-weight:700;font-size:15pt;color:#23326b}
+  table.sign{width:100%;margin-top:7mm;break-inside:avoid}.sign td{width:50%;text-align:center;vertical-align:top}.sign .sp{height:22mm}
+  @media screen{body{background:#888}table.page{background:#fff;margin:10px auto;box-shadow:0 2px 10px rgba(0,0,0,.3)}.bg{display:none}table.page{background:#fff url(${abs('assets/letterhead.jpg')}) top/210mm 297mm no-repeat}}
+  </style></head><body onload="setTimeout(()=>print(),500)"><img class="bg" src="${abs('assets/letterhead.jpg')}" alt="">
+  <table class="page"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td>${body}</td></tr></tbody></table></body></html>`;
+}
+function printReport(){const w=window.open('','_blank');if(!w){toast('Trình duyệt chặn cửa sổ mới, hãy cho phép pop-up');return}w.document.write(reportHTML());w.document.close()}
+
+/* ---- File Word: dùng chính file layout.docx (assets/report-template.docx) làm khung ---- */
+const NAVY='23326B',BEIGE='F4EEE4',TW=9746;
+const xe=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const wRun=(t,st='',o={})=>`<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>${st.includes('b')?'<w:b/>':''}${st.includes('i')?'<w:i/>':''}${o.color?`<w:color w:val="${o.color}"/>`:''}<w:sz w:val="${o.sz||23}"/><w:szCs w:val="${o.sz||23}"/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
+const wP=(runs,o={})=>`<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:''}<w:spacing w:before="${o.before||0}" w:after="${o.after??30}" w:line="259" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="${o.jc||'left'}"/></w:pPr>${runs}</w:p>`;
+const wLine=(l,o={})=>wP(l.map(([t,st])=>wRun(t,st,o)).join(''),o);
+const wCell=(w,inner,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:''}${o.nob?'<w:tcBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/></w:tcBorders>':''}</w:tcPr>${inner||wP('')}</w:tc>`;
+const wTbl=(cols,rows,o={})=>{const bd=o.nob?'nil':'single';const b=n=>`<w:${n} w:val="${bd}" w:sz="4" w:space="0" w:color="8C8C8C"/>`;
+  return `<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(b).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="30" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="30" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(c=>`<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>`+wP('',{after:0})};
+const wRow=(cells,cant=true)=>`<w:tr><w:trPr>${cant?'<w:cantSplit/>':''}</w:trPr>${cells}</w:tr>`;
+function reportDocxBody(){
+  return reportModel().map(b=>{
+    if(b.t==='title')return wP(wRun(b.text,'b',{sz:32,color:NAVY}),{jc:'center',after:60});
+    if(b.t==='center')return b.lines.map(l=>wLine(l,{jc:'center'})).join('');
+    if(b.t==='band')return wP(wRun(b.text,'b',{color:'FFFFFF'}),{jc:'center',fill:NAVY,before:160,after:80,keep:true});
+    if(b.t==='h')return wP(wRun(b.text,'b',{color:NAVY}),{before:120,after:40,keep:true});
+    if(b.t==='p')return b.lines.map(l=>wLine(l)).join('');
+    if(b.t==='kv'){const c1=3000,c2=TW-c1;return wTbl([c1,c2],b.rows.map(([k,v])=>wRow(wCell(c1,wP(wRun(k,'b')),{fill:BEIGE})+wCell(c2,v.map(l=>wLine(l,{after:0})).join('')))))}
+    if(b.t==='counts'){const c=Math.floor(TW/4);return wTbl([c,c,c,c],[wRow(b.heads.map(h=>wCell(c,wP(wRun(h,'b',{sz:19}),{jc:'center',after:0}),{fill:BEIGE})).join('')),wRow(b.vals.map(v=>wCell(c,wP(wRun(v,'b',{sz:30,color:NAVY}),{jc:'center',after:0}))).join(''))])}
+    if(b.t==='sign'){const c=TW/2;return wP('',{after:120})+wTbl([c,c],[wRow(b.cols.map(([t,n])=>wCell(c,wP(wRun(t,'b'),{jc:'center',after:0})+wP(wRun('(Ký, ghi rõ họ tên)','i'),{jc:'center',after:1100})+wP(wRun((n||'').toUpperCase(),'b'),{jc:'center',after:0}),{nob:true})).join(''))],{nob:true})}
+    return '';
+  }).join('');
+}
+async function exportDocx(){
+  try{
+    if(!window.JSZip)throw new Error('Chưa tải được thư viện JSZip (kiểm tra mạng)');
+    const buf=await (await fetch('assets/report-template.docx')).arrayBuffer();const zip=await JSZip.loadAsync(buf);
+    let doc=await zip.file('word/document.xml').async('string');
+    const a=doc.indexOf('<w:body>')+8,b=doc.lastIndexOf('<w:sectPr');
+    doc=doc.slice(0,a)+reportDocxBody()+doc.slice(b);
+    doc=doc.replace(/(<w:pgMar[^>]*w:top=")\d+(")/,(m,p1,p2)=>p1+'1900'+p2);
+    zip.file('word/document.xml',doc);
+    const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    const el=document.createElement('a');el.href=URL.createObjectURL(blob);el.download='BAO_CAO_TRUC_NGAY_'+vnDate(curDate).replace(/\//g,'.')+'.docx';el.click();toast('Đã tạo file Word');
+  }catch(e){toast('Lỗi tạo file Word: '+e.message);console.error(e)}
+}
 function copyText(){const ed=edFor(curDate),{r}=counts(curDate);const t=[];TEAM.forEach(([k,l])=>{const v=$('#t-'+k).value;if(v)t.push(`- ${l}: ${v}`)});
   const s=`BÁO CÁO TRỰC NGÀY ${vnDate(curDate)}\n${t.join('\n')}\n\nTình hình: khám ${r.kham} | xuất/chuyển viện ${r.xuat} | nhập trại ${r.nhap} | nội trú ${r.noitru}\n\n`+
    ed.map((p,i)=>`${i+1}. ${p.hoTen} (${p.gioiTinh}, ${p.namSinh}) vào ${(p.gioVao||'').slice(11,16)} – ${p.lyDo}\n   CĐ: ${p.cdRa||p.cdNhap}${(p.icdRa?.length?p.icdRa:p.icdNhap||[]).length?' ['+(p.icdRa?.length?p.icdRa:p.icdNhap).join(', ')+']':''} → ${p.ketCuc||'…'}`).join('\n')+
