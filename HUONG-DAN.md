@@ -28,6 +28,9 @@ Repo GitHub **không chứa dữ liệu bệnh nhân, link Apps Script hay mã t
    5. Màn hình hiện **Web app URL** dạng `https://script.google.com/macros/s/.../exec` → bấm **Copy**.
    - Khi sửa code về sau: Deploy → **Manage deployments** → bút chì → Version: **New version** → Deploy (URL giữ nguyên).
 6. Mở web → Cài đặt → dán URL + ACCESS_KEY → "Lưu & kết nối".
+7. (Bật kiểm tra ICD-10 hằng ngày) Trong Apps Script chọn hàm `installDailyTrigger` → Run → cấp quyền. Từ đó mỗi ngày 06:00 giờ TP.HCM script tự kiểm tra các link ICD đang theo dõi.
+
+**Khi có bản Code.gs mới**: dán đè code → Lưu → Deploy → Manage deployments → bút chì → Version: New version → Deploy (link giữ nguyên).
 
 ## Bước 2 – Đưa web lên GitHub Pages (cho người mới)
 **A. Tạo tài khoản (bỏ qua nếu đã có)**
@@ -56,8 +59,10 @@ Repo GitHub **không chứa dữ liệu bệnh nhân, link Apps Script hay mã t
 **E. Cập nhật về sau**: vào repo → bấm vào file cần thay → biểu tượng ⋯ / thùng rác để xoá, hoặc **Add file → Upload files** tải file mới cùng tên đè lên → **Commit changes**. Web tự cập nhật sau 1–3 phút.
 
 ## Sử dụng hằng ngày
-- **Lịch trực**: import Excel 1 lần/tháng. Báo cáo tự điền tên theo ngày trực.
+- **Lịch trực**: mỗi tháng import nguyên file "Lịch trực ngoài giờ" của bệnh viện (không cần sửa). Web tự nhận 17 vị trí, tháng/năm và dòng tô vàng (trực 24h); báo cáo tự điền tên theo ngày. Trang Lịch trực có 3 chế độ xem: Lịch tháng, Bảng chi tiết, Thống kê số buổi trực; ô tìm tên để xem lịch của 1 người.
 - **Báo cáo trực**: chọn ngày → "+ Thêm BN cấp cứu". Giờ vào trước 07h30 tự tính vào ngày trực hôm trước; tự chia ca 07h30–16h30 / 16h30–07h30.
+- **Cập nhật ICD-10**: trang ICD-10 → dán link file của Bộ Y tế (PDF có chữ/Excel/CSV) → "Tải & đọc" → xem trước mã mới/đổi tên → "Áp dụng". Bấm "Theo dõi link này hằng ngày" để Apps Script tự kiểm tra; khi nguồn thay đổi, menu ICD-10 hiện dấu ●. PDF scan (ảnh) không đọc được.
+- **Phiên bản**: số phiên bản phần mềm ở đầu trang, lịch sử ở trang Cài đặt. Mỗi hồ sơ ghi số lần lưu (v1, v2…), giờ lưu (giờ TP.HCM) và người lưu.
 - **ICD-10**: gõ mã/tên (không dấu được). Khi gõ chẩn đoán, hệ thống gợi ý mã từ các lần gắn mã trước. Mỗi lần lưu, cặp "chẩn đoán → mã" được ghi vào sheet `ICD_Learned` (đếm tần suất). Liên kết sai có thể xoá ở trang ICD-10.
 - **Danh mục thuốc**: import Excel; toa thuốc gợi ý tên và cảnh báo "ngoài danh mục".
 - **In / Xuất PDF**: bản in theo đúng bố cục báo cáo trực hiện tại.

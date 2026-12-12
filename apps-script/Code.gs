@@ -9,8 +9,11 @@
  * 4. Vào Project Settings -> Script Properties -> sửa ACCESS_KEY thành mã truy cập của khoa.
  * 5. Deploy -> New deployment -> Web app: Execute as = Me, Who has access = Anyone.
  * 6. Copy Web app URL, dán vào trang "Cài đặt" của web cùng ACCESS_KEY.
+ * 7. (Cập nhật ICD hằng ngày) Chạy hàm installDailyTrigger() 1 lần.
+ * Khi thay code: Deploy -> Manage deployments -> bút chì -> Version: New version -> Deploy.
  */
-var SHEETS = ['Reports', 'ED_Patients', 'Inpatients', 'Roster', 'ICD_Learned', 'ICD_Catalog', 'Drugs', 'AuditLog'];
+var SHEETS = ['Reports', 'ED_Patients', 'Inpatients', 'Roster', 'ICD_Learned', 'ICD_Catalog', 'ICD_Sources', 'Drugs', 'AuditLog'];
+var TZ = 'Asia/Ho_Chi_Minh';
 
 function setup() {
   var ss = SpreadsheetApp.getActive();
@@ -32,6 +35,11 @@ function doPost(e) {
     var key = PropertiesService.getScriptProperties().getProperty('ACCESS_KEY');
     if (!key || req.key !== key) return out({ ok: false, error: 'Sai mã truy cập' });
     if (req.action === 'ping') return out({ ok: true });
+    if (req.action === 'fetchUrl') {
+      var res = UrlFetchApp.fetch(req.url, { muteHttpExceptions: true, followRedirects: true });
+      if (res.getResponseCode() >= 400) return out({ ok: false, error: 'Nguồn trả lỗi HTTP ' + res.getResponseCode() });
+      return out({ ok: true, b64: Utilities.base64Encode(res.getContent()), type: res.getHeaders()['Content-Type'] || '' });
+    }
     if (req.action === 'getAll') {
       var data = {};
       SHEETS.forEach(function (n) { if (n !== 'AuditLog') data[n] = readAll(n); });
@@ -119,4 +127,33 @@ function del(n, id) {
 
 function log(user, act, n, ids) {
   sheet('AuditLog').appendRow([Utilities.getUuid(), new Date().toISOString(), user || '', act, n, ids]);
+}
+
+function nowVN() {
+  return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm:ss");
+}
+
+/** Chạy tự động mỗi ngày: tải lại các link ICD đang theo dõi, đánh dấu nếu nội dung thay đổi. */
+function dailyCheck() {
+  var list = readAll('ICD_Sources');
+  list.forEach(function (s) {
+    try {
+      var res = UrlFetchApp.fetch(s.url, { muteHttpExceptions: true, followRedirects: true });
+      s.lastChecked = nowVN();
+      s.lastStatus = res.getResponseCode();
+      if (res.getResponseCode() < 400) {
+        var hash = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, res.getContent()));
+        if (s.hash && s.hash !== hash) { s.changed = 'yes'; s.lastChanged = nowVN(); }
+        s.hash = hash;
+      }
+    } catch (e) { s.lastStatus = String(e); s.lastChecked = nowVN(); }
+  });
+  if (list.length) upsert('ICD_Sources', list);
+}
+
+/** Chạy 1 lần để bật kiểm tra hằng ngày lúc 06:00 giờ TP.HCM. */
+function installDailyTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'dailyCheck') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('dailyCheck').timeBased().everyDays(1).atHour(6).inTimezone(TZ).create();
+  dailyCheck();
 }
