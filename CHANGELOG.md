@@ -2,6 +2,8 @@
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| V.13 | 13/12/2026 | "✎ Sửa hồ sơ" luôn mở form nhập của BN (kể cả khi một phần dữ liệu lỗi hoặc trình duyệt cũ), báo lỗi cụ thể trong form + thanh đỏ đầu trang; tự chuẩn hoá dữ liệu BN tải từ Google Sheets. |
+| V.12 | 13/12/2026 | Ẩn/hiện chuyển sang Dashboard (mục lớn, từng KPI, từng biểu đồ; tắt thì không hiện, không in) + nút In Dashboard; báo cáo trực in đầy đủ như trước. Sửa hồ sơ: thông báo rõ khi lưu/lỗi, thẻ BN vừa lưu nổi bật. Thành phần tua trực có nút "✓ Xác nhận & lưu": tên khác lịch trực cập nhật vào Lịch trực + ghi Lịch sử thay đổi. Chữ ghi chú màu sáng cũ đổi sang màu đậm. |
 | V.11 | 12/12/2026 | Nút ẩn/hiện từng mục trong file báo cáo (phần lớn và từng dòng trong BN cấp cứu/nội trú), mục tắt không in ra PDF/Word/Zalo, hotline luôn hiện; Dashboard thêm 2 biểu đồ tròn % theo chuyên khoa (hội chẩn on-call; nhập viện/chuyển khoa), bấm để lọc chéo. |
 | V.10 | 12/12/2026 | "Sửa hồ sơ" luôn mở từ đầu form + khung vàng báo đang sửa (trước đây form giữ vị trí cuộn cũ nên tưởng không có dữ liệu); BN đã sửa có dấu * đỏ + nhãn "✎ Đã sửa N lần" kèm mục đã sửa; khoá sửa/xoá BN cấp cứu sau 48 giờ kể từ khi tạo (chỉ xem). |
 | V.9 | 12/12/2026 | BN cấp cứu xếp ca sáng/tối và ngày trực theo giờ hoàn thành case (giờ ra viện/chuyển), chưa xong thì tạm theo giờ vào; nút "✎ Sửa hồ sơ" nổi bật, bấm tên BN cũng mở sửa. |
