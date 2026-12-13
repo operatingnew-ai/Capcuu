@@ -92,6 +92,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .ac .dd.dxdd div{padding:10px 14px;font-size:15.5px;line-height:1.4;display:flex;gap:12px;align-items:baseline}
 .ac .dd.dxdd div b{flex:0 0 74px;color:var(--navy);font-size:15.5px}
 .ac .dd.dxdd div.sel{background:#fff3d6;outline:2px solid var(--gold,#C69C63);outline-offset:-2px}
+.ac .dd.dxdd .cnt{margin-left:auto;font-style:normal;font-size:12px;color:#17663d;background:#e3f4e9;border-radius:10px;padding:1px 8px;white-space:nowrap}
+.ac .dd.dxdd div.lrn span::before{content:'★ ';color:var(--gold,#C69C63)}
+.ac .dd.dxdd div.cur{background:#eef2fb}
 .ac .dd.dxdd .hint{font-size:12.5px;color:var(--mut);padding:6px 14px;cursor:default;display:block;background:#f5f7fc}
 .sugg{font-size:12.5px;margin-top:4px}.sugg a{color:var(--blue);cursor:pointer;margin-right:8px;text-decoration:none}
 dialog{border:0;border-radius:12px;padding:0;width:min(980px,96vw);max-height:94vh;background:var(--bg);color:var(--tx)}
@@ -280,7 +283,7 @@ tr.x:hover td{background:var(--hl)}tr.x.on td{background:#fbefd9;font-weight:600
   </div>
   <div class="g two">
     <div class="c"><h2>Kết quả tra cứu</h2><div class="tw"><table id="icdTbl"></table></div></div>
-    <div class="c"><h2>Đã học từ báo cáo (theo tần suất)</h2><div class="tw"><table id="icdLearnTbl"></table></div></div>
+    <div class="c"><h2>Đã học từ báo cáo (theo tần suất)</h2><p class="note" style="margin:0 0 6px">Mã nào học sai: sửa trực tiếp ở cột Mã (Enter để lưu) hoặc bấm × để xoá. Cụm hay dùng sẽ hiện ★ đầu danh sách gợi ý khi nhập chẩn đoán.</p><div class="tw"><table id="icdLearnTbl"></table></div></div>
   </div>
 </section>
 
@@ -524,6 +527,21 @@ function icdSearch(q,limit=12){
   DB.icdLearned.forEach(x=>{if(words.every(w=>norm(x.phrase).includes(w))){const o=out.find(y=>y.code===x.code);if(o)o.s+=20;else out.push({code:x.code,name:ICD.get(x.code)||x.name||'',s:45+(+x.count||0)})}});
   return out.sort((a,b)=>b.s-a.s).slice(0,limit);
 }
+// V.18: mã đúng định dạng ICD-10 (A00, A00.0, A00.01, có thể kèm * hoặc †)
+const ICD_FMT=/^[A-Z][0-9]{2}(\.[0-9A-Z]{1,2})?[*†+]?$/;
+// V.18: gợi ý cho ô Mã ICD – cụm chẩn đoán bác sĩ đã dùng (xếp theo số lần) lên trước, rồi danh mục
+function icdSuggest(q,limit=15){const nq=norm(q);if(!nq)return[];const words=nq.split(' ').filter(Boolean),up=String(q).trim().toUpperCase();
+  const g={};DB.icdLearned.forEach(x=>{if(!x.code)return;const ph=norm(x.phrase||'');if(!(x.code.startsWith(up)||words.every(w=>ph.includes(w))))return;
+    const k=x.code+'|'+ph;(g[k]=g[k]||{code:x.code,name:x.phrase||ICD.get(x.code)||'',n:0,lrn:true}).n+=(+x.count||0)});
+  const L=Object.values(g).sort((a,b)=>b.n-a.n).slice(0,6);
+  const C=icdSearch(q,limit).map(x=>({code:x.code,name:x.name,n:learnedFor(x.code)})).filter(x=>!L.some(y=>y.code===x.code&&norm(y.name)===norm(x.name)));
+  return [...L,...C].slice(0,limit)}
+// V.18: sửa mã của cụm đã học (trang ICD-10)
+async function fixLearned(id,val){const x=DB.icdLearned.find(r=>r.id===id);const c=String(val||'').trim().toUpperCase();if(!x)return;
+  if(!ICD_FMT.test(c)){toast('Mã "'+c+'" không đúng định dạng ICD-10');renderIcd();return}if(c===x.code)return;
+  const nid=c+'|'+norm(x.phrase);const ex=DB.icdLearned.find(r=>r.id===nid);
+  const row=ex?{...ex,count:(+ex.count||0)+(+x.count||0),lastUsed:todayHCM()}:{...x,id:nid,code:c,name:ICD.get(c)||x.phrase};
+  await save('ICD_Learned',row);await remove('ICD_Learned',id);renderIcd();toast('Đã đổi "'+x.phrase+'" → '+c)}
 // Gợi ý mã từ nội dung chẩn đoán (học từ các lần gắn mã trước + tên trong danh mục)
 const STOP=new Set(['khong','dac','hieu','xac','dinh','vi','tri','khac','va','do','cua','co','the','loai']);
 const sigWords=s=>norm(s).split(' ').filter(w=>w&&!STOP.has(w));
@@ -552,7 +570,7 @@ function learn(text,codes,allCodes){
     if(!ph)return;const id=code+'|'+norm(ph);
     const ex=rows.find(x=>x.id===id)||DB.icdLearned.find(x=>x.id===id);
     if(ex){if(!rows.includes(ex)){ex.count=(+ex.count||0)+1;ex.lastUsed=today;rows.push(ex)}}
-    else rows.push({id,code,name:ICD.get(code)||'',phrase:ph,count:1,firstSeen:today,lastUsed:today});
+    else rows.push({id,code,name:ICD.get(code)||ph,phrase:ph,count:1,firstSeen:today,lastUsed:today});
   });
   return rows;
 }
@@ -878,23 +896,29 @@ const rxText=(x,mode)=>mode==='bd'?[x.ten,x.lieu,x.duong&&'('+x.duong+')',x.cach
 function addDx(r={},body='dxRaBody'){const tr=document.createElement('tr');
   tr.innerHTML=`<td style="width:190px"><div class="ac"><input data-k="code" value="${esc(r.code||'')}" placeholder="Gõ mã / tên bệnh" autocomplete="off"><div class="dd dxdd"></div></div></td><td><input data-k="name" value="${esc(r.name||'')}" placeholder="Tên chẩn đoán (sửa được)"></td><td style="width:36px"><button type="button" class="btn dan sm" onclick="this.closest('tr').remove()">×</button></td>`;
   const ci=tr.querySelector('[data-k=code]'),ni=tr.querySelector('[data-k=name]'),dd=tr.querySelector('.dd');let auto=!r.name||r.name===ICD.get(r.code);let sel=0,picked=true;
-  const pick=c=>{ci.value=c;if(!ni.value||auto){ni.value=ICD.get(c)||ni.value;auto=true}dd.style.display='none';picked=true};
+  const pick=(c,n)=>{ci.value=c;if(!ni.value||auto){ni.value=n||ICD.get(c)||ni.value;auto=true}dd.style.display='none';picked=true};
+  const opts=()=>[...dd.querySelectorAll('[data-c]')];
   // Ô mã chỉ được giữ mã ICD hợp lệ: gõ tên bệnh → tự lấy mã + tên đúng nhất
   const resolve=()=>{if(picked)return;const v=ci.value.trim();if(!v){picked=true;return}
     const c=v.toUpperCase();if(ICD.has(c)){pick(c);return}
-    const it=dd.style.display==='block'&&dd.querySelectorAll('[data-c]')[sel]?dd.querySelectorAll('[data-c]')[sel].dataset.c:(icdSearch(v,1)[0]||{}).code;
-    if(it){pick(it);return}
+    // V.18: mã gõ tay đúng định dạng ICD-10 (kể cả chưa có trong danh mục) được giữ nguyên
+    if(ICD_FMT.test(c)){ci.value=c;picked=true;dd.style.display='none';return}
+    const el=dd.style.display==='block'?opts()[sel]:null;if(el){pick(el.dataset.c,el.dataset.n);return}
+    const it=(icdSearch(v,1)[0]||{}).code;if(it){pick(it);return}
     ci.value='';if(!ni.value)ni.value=v;picked=true;dd.style.display='none'};
   // V.17: khung gợi ý rộng bằng cả dòng Mã + Tên, chữ to, không bị cắt trong bảng
   const place=()=>{if(dd.style.display!=='block')return;const a=ci.getBoundingClientRect(),b=ni.getBoundingClientRect();const W=innerWidth,H=innerHeight;
     const w=Math.min(Math.max(b.right-a.left,520),W-16);dd.style.width=w+'px';dd.style.left=Math.max(8,Math.min(a.left,W-w-8))+'px';
     const below=H-a.bottom-8,above=a.top-8;if(below<240&&above>below){dd.style.top='auto';dd.style.bottom=(H-a.top+2)+'px';dd.style.maxHeight=Math.min(440,above)+'px'}else{dd.style.bottom='auto';dd.style.top=(a.bottom+2)+'px';dd.style.maxHeight=Math.min(440,Math.max(160,below))+'px'}};
-  ci.addEventListener('input',()=>{picked=false;const it=icdSearch(ci.value,15);sel=0;dd.innerHTML=it.map((x,i)=>`<div data-c="${esc(x.code)}" class="${i?'':'sel'}"><b>${esc(x.code)}</b><span>${esc(x.name)}</span></div>`).join('')+(it.length?'<span class="hint">↑ ↓ để chọn · Enter hoặc bấm chuột để lấy mã</span>':'');dd.style.display=it.length?'block':'none';place()});
+  // V.18: gợi ý = cụm chẩn đoán bác sĩ hay dùng (★, theo số lần) + danh mục ICD; số lần dùng hiện bên phải
+  const show=(it,cur)=>{sel=cur?it.findIndex(x=>x.code===cur):0;dd.innerHTML=it.map((x,i)=>`<div data-c="${esc(x.code)}" data-n="${esc(x.name)}" class="${x.lrn?'lrn ':''}${i===sel?'sel':''}${x.code===cur?' cur':''}"><b>${esc(x.code)}</b><span>${esc(x.name)}</span>${x.n?`<em class="cnt">đã dùng ${x.n} lần</em>`:''}</div>`).join('')+(it.length?`<span class="hint">${cur?'Đang chọn '+esc(cur)+' · bấm dòng khác để đổi mã, hoặc gõ mã/tên mới':'↑ ↓ để chọn · Enter hoặc bấm chuột để lấy mã · ★ = bác sĩ khoa hay dùng'}</span>`:'');dd.style.display=it.length?'block':'none';place()};
+  ci.addEventListener('input',()=>{picked=false;show(icdSuggest(ci.value,15))});
+  ci.addEventListener('focus',()=>{const c=ci.value.trim().toUpperCase();if(!c)return;const q=ni.value.trim()||ICD.get(c)||c;let it=icdSuggest(q,12);if(!it.some(x=>x.code===c))it=[{code:c,name:ni.value.trim()||ICD.get(c)||'',n:learnedFor(c)},...it].slice(0,12);show(it,c)});
   window.addEventListener('scroll',place,true);window.addEventListener('resize',place);
-  ci.addEventListener('keydown',e=>{const n=dd.querySelectorAll('[data-c]');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!n.length)return;n[sel]?.classList.remove('sel');sel=(sel+(e.key==='ArrowDown'?1:-1)+n.length)%n.length;n[sel].classList.add('sel');n[sel].scrollIntoView?.({block:'nearest'})}else if(e.key==='Enter'){e.preventDefault();if(n[sel]&&dd.style.display==='block')pick(n[sel].dataset.c);else resolve();ni.focus()}});
+  ci.addEventListener('keydown',e=>{const n=opts();if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!n.length)return;n[sel]?.classList.remove('sel');sel=(sel+(e.key==='ArrowDown'?1:-1)+n.length)%n.length;n[sel].classList.add('sel');n[sel].scrollIntoView?.({block:'nearest'})}else if(e.key==='Enter'){e.preventDefault();if(n[sel]&&dd.style.display==='block')pick(n[sel].dataset.c,n[sel].dataset.n);else resolve();ni.focus()}else if(e.key==='Escape'&&dd.style.display==='block'){e.preventDefault();e.stopPropagation();dd.style.display='none'}});
   ci.addEventListener('change',()=>{if(!picked&&dd.style.display!=='block')resolve()});
   ci.addEventListener('blur',()=>setTimeout(()=>{resolve();dd.style.display='none'},150));
-  dd.addEventListener('mousedown',e=>{const d=e.target.closest('[data-c]');if(d){e.preventDefault();pick(d.dataset.c);ni.focus()}});
+  dd.addEventListener('mousedown',e=>{const d=e.target.closest('[data-c]');if(d){e.preventDefault();pick(d.dataset.c,d.dataset.n);ni.focus()}else e.preventDefault()});
   ni.addEventListener('input',()=>auto=false);tr._resolve=resolve;$('#'+body).appendChild(tr)}
 const dxRows=(body='dxRaBody')=>[...$('#'+body).children].map(tr=>{tr._resolve&&tr._resolve();return{code:tr.querySelector('[data-k=code]').value.trim().toUpperCase(),name:tr.querySelector('[data-k=name]').value.trim()}}).filter(x=>x.code||x.name);
 function dxFromRecord(p){if(p.dxRa?.length)return p.dxRa;if(p.icdRa?.length)return p.icdRa.map((c,i)=>({code:c,name:(p.icdRa.length===1&&p.cdRa)?p.cdRa:(ICD.get(c)||'')}));return p.cdRa?[{code:'',name:p.cdRa}]:[]}
@@ -1250,7 +1274,7 @@ function renderDash(){
 function renderIcd(){const q=$('#icdSearch').value;const res=q?icdSearch(q,50):[...ICD].slice(0,50).map(([code,name])=>({code,name}));
   $('#icdTbl').innerHTML='<tr><th>Mã</th><th>Tên</th><th class="n">Đã dùng</th></tr>'+res.map(x=>`<tr><td><b>${esc(x.code)}</b></td><td>${esc(x.name)}</td><td class="n">${learnedFor(x.code)||''}</td></tr>`).join('');
   const L=[...DB.icdLearned].sort((a,b)=>(+b.count)-(+a.count)).slice(0,100);
-  $('#icdLearnTbl').innerHTML='<tr><th>Cụm chẩn đoán</th><th>Mã</th><th class="n">Số lần</th><th>Gần nhất</th><th></th></tr>'+(L.map(x=>`<tr><td>${esc(x.phrase)}</td><td><b>${esc(x.code)}</b></td><td class="n">${x.count}</td><td>${vnDate(String(x.lastUsed||'').slice(0,10))}</td><td><button class="btn dan sm" title="Xoá liên kết sai" onclick="remove('ICD_Learned','${esc(x.id).replace(/'/g,"\\'")}').then(renderIcd)">×</button></td></tr>`).join('')||'<tr><td colspan="5" class="note">Chưa có. Hệ thống bắt đầu học khi bác sĩ gắn mã ICD trong báo cáo.</td></tr>');
+  $('#icdLearnTbl').innerHTML='<tr><th>Cụm chẩn đoán</th><th>Mã</th><th class="n">Số lần</th><th>Gần nhất</th><th></th></tr>'+(L.map(x=>`<tr><td>${esc(x.phrase)}</td><td><input value="${esc(x.code)}" style="width:92px;font-weight:700" title="Sửa mã rồi bấm Enter / ra ngoài để lưu" onchange="fixLearned('${esc(x.id).replace(/'/g,"\\'")}',this.value)"></td><td class="n">${x.count}</td><td>${vnDate(String(x.lastUsed||'').slice(0,10))}</td><td><button class="btn dan sm" title="Xoá liên kết sai" onclick="remove('ICD_Learned','${esc(x.id).replace(/'/g,"\\'")}').then(renderIcd)">×</button></td></tr>`).join('')||'<tr><td colspan="5" class="note">Chưa có. Hệ thống bắt đầu học khi bác sĩ gắn mã ICD trong báo cáo.</td></tr>');
   $('#icdMsg').textContent=`Danh mục hiện có ${ICD.size} mã (${DB.icdCat.length} mã thêm/import) · ${DB.icdLearned.length} liên kết chẩn đoán → mã đã học.`}
 $('#icdSearch').oninput=renderIcd;
 async function addIcd(){const c=$('#icdNewCode').value.trim().toUpperCase(),n=$('#icdNewName').value.trim();if(!c||!n)return toast('Nhập mã và tên');ICD.set(c,n);await save('ICD_Catalog',{id:c,code:c,name:n,source:'user'});$('#icdNewCode').value=$('#icdNewName').value='';renderIcd();toast('Đã thêm '+c)}
@@ -1309,8 +1333,9 @@ function clearLocal(){if(confirm('Xoá toàn bộ dữ liệu lưu trên trình 
 
 
 /* ===================== Phiên bản & đồng hồ ===================== */
-const APP_VERSION='V.17';
+const APP_VERSION='V.18';
 const CHANGELOG=[
+ ['V.18','13/12/2026','Ô Mã ICD-10 (cấp cứu + nội trú): gợi ý ★ các cụm chẩn đoán bác sĩ khoa hay dùng, xếp theo số lần dùng (đồng bộ Google Sheets); bấm lại ô Mã đã chọn sẽ hiện danh sách để đổi mã; gõ tay mã đúng định dạng (kể cả chưa có trong danh mục) được giữ, không bị xoá. Trang ICD-10: sửa được mã của cụm đã học.'],
  ['V.17','13/12/2026','Bản in: giờ ra viện/chuyển viện nối vào dòng kết quả (vd "Chuyển viện: BV Gia Định vào lúc 18h55, ngày 13/12/2026"). BN nội trú: tự chuyển sang các ngày sau đến khi bấm "🏁 Hoàn thành – BN ra viện"; hiện ngày nằm viện thứ N / tổng số ngày nằm viện. Chẩn đoán vào viện nội trú dùng bảng Mã ICD-10 + Tên như BN cấp cứu. Khung gợi ý mã ICD to, rộng, chữ lớn, dễ chọn.'],
  ['V.16','13/12/2026','Bản in bỏ chữ "Kết cục" (chỉ ghi kết quả, vd Ra viện). Thuốc xử trí ban đầu và toa được đánh số thứ tự; thuốc nguy cơ cao in đậm (cột Nguy cơ cao trong danh mục, mặc định nhận theo nhóm ISMP). Cài đặt có mã QR + link mở chế độ chỉ Báo cáo trực, vẫn lưu và đồng bộ Google Sheets. Nút "✓ Hoàn tất & lưu" ở form BN và báo cáo.'],
  ['V.15','13/12/2026','Toa thuốc: thêm cột Số ngày, SL tự tính = liều/lần × lần/ngày × số ngày (liều ghi mg thì chia hàm lượng trong danh mục), vẫn sửa tay được. Ẩn/hiện Dashboard: gạt xong bấm Lưu mới áp dụng, lưu lên Google Sheets cho mọi máy, mở lại chỉnh được. Tự đồng bộ Google Sheets mỗi 3 phút.'],
