@@ -47,6 +47,7 @@ h1{font-size:20px;margin:8px 0 2px;color:var(--navy)}h2{font-size:16px;margin:0 
 #counts .kp.hot b{color:#e8650a;font-size:40px;font-weight:800}
 @keyframes kpBlink{0%,100%{background:#fff4e6}50%{background:#ffd29b}}
 @media (prefers-reduced-motion:reduce){#counts .kp.hot{animation:none;background:#ffe2bf}}
+.dmprev{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;margin-top:6px;color:var(--tx)}.dmstat{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.dmprev details{margin:4px 0}.dmprev summary{cursor:pointer;color:var(--navy);font-weight:600}.dmprev details div{max-height:220px;overflow:auto;font-size:13px;padding:4px 0}
 .kcchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chipbtn{border:1px solid var(--line);background:var(--card);color:var(--navy);border-radius:16px;padding:4px 10px;font-size:13px;cursor:pointer}
 .chipbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin:0 0 3px}
@@ -303,7 +304,7 @@ tr.x:hover td{background:var(--hl)}tr.x.on td{background:#fbefd9;font-weight:600
   <div class="c">
     <div class="bar" style="margin-top:0"><label class="btn" style="margin:0;color:#fff">📂 Chọn file danh mục thuốc…<input type="file" id="drugFile" accept=".xlsx,.xls,.xlsm,.ods,.csv" class="hide"></label><button class="btn sec" onclick="downloadDrugTemplate()">Tải file mẫu</button><input id="drugSearch" placeholder="Tìm thuốc..." style="width:220px"></div>
     <div class="bar"><label style="margin:0">Phiên bản danh mục</label><select id="drugVer" style="width:auto;min-width:320px"></select><button class="btn sec sm" onclick="exportDrugVer()">Tải Excel phiên bản đang xem</button><span id="drugVerTag" class="tag"></span></div>
-    <div class="note">Mỗi lần import được lưu thành một phiên bản riêng (ngày giờ, tên file). Kê toa luôn dùng <b>phiên bản mới nhất</b>; các phiên bản cũ vẫn xem và tải lại được. Liều tối đa đã nhập được chép sang phiên bản mới nếu file mới để trống.</div>
+    <div class="note"><b>Danh mục cộng dồn:</b> mỗi lần import, web cho xem trước số thuốc mới / thay đổi / giữ nguyên rồi mới áp dụng. Thuốc trùng mã (hoặc trùng tên + hàm lượng) được cập nhật theo file mới; thuốc mới được thêm vào; thuốc không có trong file vẫn giữ để kê toa. Liều tối đa, nguồn liều, nguy cơ cao, đường dùng khoa đã nhập được giữ nếu file mới để trống. Có thể xem riêng từng lần import trong ô bên trên.</div>
     <div id="drugMsg" class="note">Nhận file <b>Excel (.xlsx, .xls), .ods hoặc CSV</b> (PDF/Word chưa đọc được, hãy mở bằng Excel rồi lưu .xlsx). File có dòng tiêu đề phía trên vẫn được. Cột nhận dạng: Mã thuốc, Tên thuốc, Hoạt chất, Hàm lượng, Dạng bào chế, Đơn vị, Đường dùng, Tồn kho, Liều tối đa/lần (mg), Liều tối đa/ngày (mg), Nguồn liều.</div>
     <div class="f"><b>Thuốc nguy cơ cao (★, in đậm trong báo cáo):</b> cột "Nguy cơ cao" để <i>Tự động</i> thì hệ thống nhận theo nhóm thuốc nguy cơ cao của ISMP (insulin, thuốc chống đông/tiêu sợi huyết, KCl/MgSO₄ đậm đặc, NaCl ≥3%, glucose ≥20%, opioid, an thần/gây mê tĩnh mạch, giãn cơ, vận mạch, chống loạn nhịp TM, digoxin, oxytocin, sulfonylurea…). Khoa Dược chọn <i>Có/Không</i> để chỉnh theo danh mục của bệnh viện.</div>
     <div class="f"><b>Cảnh báo liều:</b> hệ thống chỉ so sánh liều kê với mức tối đa do khoa nhập (từ Dược thư Quốc gia hoặc hướng dẫn nội bộ), ghi rõ nguồn. Phần mềm không tự lấy số liệu từ Dược thư và chưa tính liều theo cân nặng, tuổi, chức năng gan thận. Cảnh báo chỉ để nhắc, bác sĩ vẫn là người quyết định.</div>
@@ -1329,12 +1330,24 @@ async function addIcd(){const c=$('#icdNewCode').value.trim().toUpperCase(),n=$(
 const DRUG_COLS=[['nguyCoCao',/nguy co cao|high.?alert/],['duongDung',/duong dung|route/],['lieuMaxLan',/toi da.*lan|max.*lan/],['lieuMaxNgay',/toi da.*ngay|max.*ngay/],['nguonLieu',/^nguon/],['maThuoc',/^ma|code/],['tenThuoc',/ten thuoc|ten biet duoc|biet duoc|^ten$|ten/],['hoatChat',/hoat chat|active/],['hamLuong',/ham luong|nong do/],['dangBaoChe',/dang bao che|dang/],['donVi',/don vi|dvt/],['tonKho',/ton|so luong/]];
 const drugVers=()=>[...new Set(DB.drugs.map(d=>d.ver||''))].sort().reverse();
 const activeVer=()=>drugVers()[0]??'';
-const activeDrugs=()=>{const v=activeVer();return DB.drugs.filter(d=>(d.ver||'')===v)};
-let drugView=null; // null = đang xem phiên bản mới nhất
+// V.21: danh mục CỘNG DỒN – gộp mọi lần import: thuốc trùng mã (hoặc trùng tên + hàm lượng) lấy bản mới nhất,
+// thuốc không có trong file mới vẫn giữ; trường khoa nhập tay (liều tối đa, nguồn, nguy cơ cao, đường dùng) để trống ở bản mới thì lấy bản cũ
+const DRUG_KEEP=['lieuMaxLan','lieuMaxNgay','nguonLieu','nguyCoCao','duongDung'];
+const DRUG_DATA=['maThuoc','tenThuoc','hoatChat','hamLuong','dangBaoChe','donVi','duongDung','tonKho','nguyCoCao','lieuMaxLan','lieuMaxNgay','nguonLieu'];
+let DRUG_REV=0,_dmCache=null;
+function mergeDrugs(rows){const out=[],byCode=new Map(),byLab=new Map();
+  [...rows].sort((a,b)=>String(a.ver||'').localeCompare(String(b.ver||''))||String(a.importedVN||'').localeCompare(String(b.importedVN||''))).forEach(d=>{
+    const c=String(d.maThuoc||'').trim().toUpperCase(),l=norm(drugLabel(d));let g=(c&&byCode.get(c))||byLab.get(l);
+    if(!g){g={...d,_n:1};out.push(g)}else{const keep={};DRUG_KEEP.forEach(k=>{if(!String(d[k]??'').trim()&&String(g[k]??'').trim())keep[k]=g[k]});const n=g._n+1,lc=g.maThuoc;Object.assign(g,d,keep);g._n=n;if(!String(g.maThuoc||'').trim()&&lc)g.maThuoc=lc}
+    if(c)byCode.set(c,g);if(l)byLab.set(l,g);const gc=String(g.maThuoc||'').trim().toUpperCase();if(gc)byCode.set(gc,g)});
+  return out.sort((a,b)=>String(a.tenThuoc||'').localeCompare(String(b.tenThuoc||''),'vi'))}
+const activeDrugs=()=>{const k=DB.drugs.length+'|'+DRUG_REV;if(!_dmCache||_dmCache.arr!==DB.drugs||_dmCache.k!==k)_dmCache={arr:DB.drugs,k,list:mergeDrugs(DB.drugs)};return _dmCache.list};
+const findInList=(list,o)=>{const c=String(o.maThuoc||'').trim().toUpperCase(),l=norm(drugLabel(o));return list.find(d=>(c&&String(d.maThuoc||'').trim().toUpperCase()===c)||norm(drugLabel(d))===l)};
+let drugView=null; // null = danh mục cộng dồn (đang dùng); hoặc 1 lần import
 const verLabel=v=>v?vnDT2(v.slice(3).replace(' ','T')):'Bản đầu (trước V.7)';
-function exportDrugVer(){const v=drugView??activeVer(),l=DB.drugs.filter(d=>(d.ver||'')===v);if(!l.length){toast('Chưa có danh mục');return}
+function exportDrugVer(){const v=drugView,l=v==null?activeDrugs():DB.drugs.filter(d=>(d.ver||'')===v);if(!l.length){toast('Chưa có danh mục');return}
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(l.map(d=>({'Mã thuốc':d.maThuoc||'','Tên thuốc':d.tenThuoc||'','Hoạt chất':d.hoatChat||'','Hàm lượng':d.hamLuong||'','Dạng bào chế':d.dangBaoChe||'','Đơn vị':d.donVi||'','Đường dùng':d.duongDung||'','Tồn kho':d.tonKho||'','Nguy cơ cao (Có/Không)':d.nguyCoCao||'','Liều tối đa/lần (mg)':d.lieuMaxLan||'','Liều tối đa/ngày (mg)':d.lieuMaxNgay||'','Nguồn liều':d.nguonLieu||''}))),'DanhMucThuoc');
-  XLSX.writeFile(wb,'Danh_muc_thuoc_'+(v?v.slice(3,13):'ban_dau')+'.xlsx')}
+  XLSX.writeFile(wb,'Danh_muc_thuoc_'+(v==null?'cong_don_'+todayHCM():v?v.slice(3,13):'ban_dau')+'.xlsx')}
 function drugRows(wb){let best=[];wb.SheetNames.forEach(sn=>{const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false});
     const hi=aoa.slice(0,30).findIndex(r=>r.some(c=>/^(ten|ten thuoc|ten biet duoc|biet duoc|ten thanh pham|ten hang|ten thuoc\/ham luong)$|ten thuoc/.test(norm(c))));if(hi<0)return;
     const head=aoa[hi].map((h,i)=>String(h).replace(/\s+/g,' ').trim()||('Cột '+(i+1)));const rows=aoa.slice(hi+1).filter(r=>r.some(c=>String(c).trim())).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]??''])));
@@ -1344,22 +1357,35 @@ $('#drugFile').onchange=e=>{const f=e.target.files[0];if(!f)return;$('#drugMsg')
   const hs=Object.keys(rows[0]);const map={};const used=new Set();DRUG_COLS.forEach(([k,re])=>{const h=hs.find(h=>!used.has(h)&&re.test(norm(h)));if(h){map[k]=h;used.add(h)}});
   if(!map.tenThuoc){fail('Không tìm thấy cột Tên thuốc');return}
   const now=nowHCM(),ver='DM '+now.slice(0,16).replace('T',' '),prev=activeDrugs();
-  const list=rows.map(r=>{const o={};for(const k in map)o[k]=String(r[map[k]]).trim();const base=o.maThuoc||norm(drugLabel(o)).replace(/\s/g,'_');
-    const old=prev.find(d=>(o.maThuoc&&d.maThuoc===o.maThuoc)||norm(drugLabel(d))===norm(drugLabel(o)));if(old)['lieuMaxLan','lieuMaxNgay','nguonLieu'].forEach(k=>{if(!o[k]&&old[k])o[k]=old[k]});
-    o.id=ver+'|'+base;o.ver=ver;o.file=f.name;o.importedVN=now;o.by=CFG.user||'';return o}).filter(o=>o.tenThuoc);
-  await save('Drugs',list);drugView=null;renderDrugs();$('#drugMsg').innerHTML='Đã import <b>'+list.length+'</b> thuốc thành phiên bản mới '+esc(verLabel(ver))+' (file '+esc(f.name)+').'},fail);e.target.value=''};
+  const seen=new Set(),add=[],chg=[],same=[];
+  rows.forEach(r=>{const o={};for(const k in map)o[k]=String(r[map[k]]).trim();if(!o.tenThuoc)return;const key=(o.maThuoc||'').toUpperCase()||norm(drugLabel(o));if(seen.has(key))return;seen.add(key);
+    if(o.duongDung)o.duongDung=routeVN(o.duongDung);const old=findInList(prev,o);
+    if(old)DRUG_KEEP.forEach(k=>{if(!String(o[k]??'').trim()&&String(old[k]??'').trim())o[k]=old[k]});
+    const base=(o.maThuoc||norm(drugLabel(o))).replace(/\s/g,'_');o.id=ver+'|'+base;o.ver=ver;o.file=f.name;o.importedVN=now;o.by=CFG.user||'';
+    if(!old)add.push(o);else{const diff=DRUG_DATA.filter(k=>String(o[k]??'').trim()!==String(old[k]??'').trim());if(diff.length){o._diff=diff;o._old=old;chg.push(o)}else same.push(o)}});
+  const keep=prev.filter(d=>!findInList([...add,...chg,...same],d)).length;
+  DRUG_PENDING={list:[...add,...chg],file:f.name,ver};
+  const LBL={maThuoc:'mã',tenThuoc:'tên',hoatChat:'hoạt chất',hamLuong:'hàm lượng',dangBaoChe:'dạng',donVi:'đơn vị',duongDung:'đường dùng',tonKho:'tồn kho',nguyCoCao:'nguy cơ cao',lieuMaxLan:'tối đa/lần',lieuMaxNgay:'tối đa/ngày',nguonLieu:'nguồn liều'};
+  $('#drugMsg').innerHTML=`<div class="dmprev"><b>Xem trước – file ${esc(f.name)}</b> (cộng dồn vào danh mục hiện có ${prev.length} thuốc)
+    <div class="dmstat"><span class="tag ok">+ ${add.length} thuốc mới</span><span class="tag warn">✎ ${chg.length} thuốc thay đổi</span><span class="tag">= ${same.length} giữ nguyên</span><span class="tag">${keep} thuốc cũ không có trong file → vẫn giữ</span></div>
+    ${add.length?`<details><summary>Thuốc mới (${add.length})</summary><div>${add.slice(0,200).map(o=>esc(drugLabel(o))+(o.donVi?' – '+esc(o.donVi):'')).join('; ')}${add.length>200?' …':''}</div></details>`:''}
+    ${chg.length?`<details><summary>Thuốc thay đổi (${chg.length})</summary><div>${chg.slice(0,200).map(o=>'<b>'+esc(drugLabel(o))+'</b>: '+o._diff.map(k=>LBL[k]+' '+esc(o._old[k]||'∅')+' → '+esc(o[k]||'∅')).join(', ')).join('<br>')}${chg.length>200?' …':''}</div></details>`:''}
+    <div class="bar" style="margin-top:8px">${add.length+chg.length?`<button class="btn" onclick="applyDrugImport()">✓ Áp dụng (cộng dồn ${add.length+chg.length} thuốc)</button>`:'<span class="note">File không có gì mới so với danh mục hiện có.</span>'}<button class="btn sec" onclick="DRUG_PENDING=null;$('#drugMsg').innerHTML='Đã huỷ import.'">Huỷ</button></div></div>`},fail);e.target.value=''};
+let DRUG_PENDING=null;
+async function applyDrugImport(){const P=DRUG_PENDING;if(!P)return;DRUG_PENDING=null;const list=P.list.map(o=>{const x={...o};delete x._diff;delete x._old;return x});
+  await save('Drugs',list);DRUG_REV++;drugView=null;renderDrugs();$('#drugMsg').innerHTML=`<span class="tag ok">Đã cộng dồn</span> ${list.length} thuốc mới/thay đổi từ file ${esc(P.file)}. Danh mục hiện có <b>${activeDrugs().length}</b> thuốc.`;toast('Đã cập nhật danh mục thuốc')}
 function downloadDrugTemplate(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{'Mã thuốc':'T001','Tên thuốc':'Paracetamol','Hoạt chất':'Paracetamol','Hàm lượng':'500mg','Dạng bào chế':'Viên nén','Đơn vị':'Viên','Đường dùng':'Uống','Tồn kho':200,'Nguy cơ cao (Có/Không)':'','Liều tối đa/lần (mg)':'','Liều tối đa/ngày (mg)':'','Nguồn liều':'Dược thư QG 2022, trang ...'}]),'DanhMucThuoc');XLSX.writeFile(wb,'Mau_danh_muc_thuoc.xlsx')}
-function renderDrugs(){const vs=drugVers(),av=activeVer();if(drugView!=null&&!vs.includes(drugView))drugView=null;const vv=drugView??av;
-  $('#drugVer').innerHTML=vs.map(v=>{const l=DB.drugs.filter(d=>(d.ver||'')===v);return `<option value="${esc(v)}"${v===vv?' selected':''}>${esc(verLabel(v)+(l[0]?.file?' · '+l[0].file:'')+' · '+l.length+' thuốc'+(v===av?' (đang dùng)':''))}</option>`}).join('')||'<option>Chưa có</option>';
-  $('#drugVerTag').className='tag '+(vv===av?'ok':'warn');$('#drugVerTag').textContent=vs.length?(vv===av?'Đang dùng để kê toa':'Phiên bản cũ, chỉ để tra cứu'):'';
-  const q=norm($('#drugSearch').value);const l=DB.drugs.filter(d=>(d.ver||'')===vv).filter(d=>!q||norm(Object.values(d).join(' ')).includes(q)).slice(0,300);
+function renderDrugs(){const vs=drugVers();if(drugView!=null&&!vs.includes(drugView))drugView=null;const vv=drugView;const all=activeDrugs();
+  $('#drugVer').innerHTML=`<option value="*"${vv==null?' selected':''}>Cộng dồn – tất cả thuốc · ${all.length} thuốc (đang dùng để kê toa)</option>`+vs.map(v=>{const l=DB.drugs.filter(d=>(d.ver||'')===v);return `<option value="${esc(v)}"${v===vv?' selected':''}>Lần import ${esc(verLabel(v)+(l[0]?.file?' · '+l[0].file:'')+' · '+l.length+' thuốc mới/thay đổi')}</option>`}).join('');
+  $('#drugVerTag').className='tag '+(vv==null?'ok':'warn');$('#drugVerTag').textContent=vv==null?'Đang dùng để kê toa':'Chỉ xem thuốc của lần import này';
+  const q=norm($('#drugSearch').value);const l=(vv==null?all:DB.drugs.filter(d=>(d.ver||'')===vv)).filter(d=>!q||norm(Object.values(d).join(' ')).includes(q)).slice(0,300);
   $('#drugTbl').innerHTML='<tr><th>Mã</th><th>Tên thuốc</th><th>Hoạt chất</th><th>Hàm lượng</th><th>Dạng</th><th>Đơn vị</th><th>Đường dùng</th><th class="n">Tồn kho</th><th>Nguy cơ cao</th><th>Tối đa/lần (mg)</th><th>Tối đa/ngày (mg)</th><th>Nguồn liều</th></tr>'+(l.map(d=>`<tr><td>${esc(d.maThuoc||'')}</td><td><b>${esc(d.tenThuoc)}</b>${isHighAlert(drugLabel(d))?' <span class="tag warn">★ nguy cơ cao</span>':''}</td><td>${esc(d.hoatChat||'')}</td><td>${esc(d.hamLuong||'')}</td><td>${esc(d.dangBaoChe||'')}</td><td>${esc(d.donVi||'')}</td><td><input class="dose" list="dlRoute" data-id="${esc(d.id)}" data-k="duongDung" value="${esc(d.duongDung?routeVN(d.duongDung):'')}" placeholder="${esc(drugRoute({...d,duongDung:''})||'chọn…')}" style="width:150px"></td><td class="n">${esc(d.tonKho||'')}</td><td><select class="dose" data-id="${esc(d.id)}" data-k="nguyCoCao" style="width:auto">${[['','Tự động'],['Có','Có'],['Không','Không']].map(([v,t])=>`<option value="${v}"${(HA_YES(d.nguyCoCao)&&v==='Có')||(HA_NO(d.nguyCoCao)&&v==='Không')||(!d.nguyCoCao&&!v)?' selected':''}>${t}</option>`).join('')}</select></td>`+
     ['lieuMaxLan','lieuMaxNgay','nguonLieu'].map(k=>`<td><input class="dose" data-id="${esc(d.id)}" data-k="${k}" value="${esc(d[k]||'')}" ${k==='nguonLieu'?'placeholder="Dược thư QG, trang…"':'type="number" style="width:90px"'}></td>`).join('')+'</tr>').join('')||'<tr><td colspan="12" class="note">Chưa có danh mục. Import file Excel ở trên.</td></tr>');
-  $('#drugTbl').querySelectorAll('.dose').forEach(i=>i.onchange=async()=>{const d=DB.drugs.find(x=>x.id===i.dataset.id);if(!d)return;d[i.dataset.k]=i.dataset.k==='duongDung'?routeVN(i.value):i.value.trim();await save('Drugs',d);if(i.dataset.k==='nguyCoCao')renderDrugs();toast('Đã lưu '+d.tenThuoc)});
+  $('#drugTbl').querySelectorAll('.dose').forEach(i=>i.onchange=async()=>{const d=DB.drugs.find(x=>x.id===i.dataset.id);if(!d)return;d[i.dataset.k]=i.dataset.k==='duongDung'?routeVN(i.value):i.value.trim();DRUG_REV++;await save('Drugs',d);if(i.dataset.k==='nguyCoCao')renderDrugs();toast('Đã lưu '+d.tenThuoc)});
   $('#dlUnit').innerHTML=[...new Set(activeDrugs().map(d=>String(d.donVi||'').trim()).filter(Boolean))].sort().map(u=>`<option value="${esc(u)}">`).join('');
   if(!$('#dlRoute').children.length)$('#dlRoute').innerHTML=ROUTES.map(r=>`<option>${r}</option>`).join('');
   $('#dlDrug').innerHTML=activeDrugs().map(d=>`<option value="${esc(drugLabel(d))}">${esc([d.hoatChat,d.dangBaoChe].filter(Boolean).join(' · '))}</option>`).join('')}
-$('#drugSearch').oninput=renderDrugs;$('#drugVer').onchange=e=>{drugView=e.target.value;renderDrugs()};
+$('#drugSearch').oninput=renderDrugs;$('#drugVer').onchange=e=>{drugView=e.target.value==='*'?null:e.target.value;renderDrugs()};
 
 /* ===================== Cài đặt ===================== */
 const VR_LBL=[['sbpLo','HA tâm thu thấp hơn (mmHg)'],['sbpHi','HA tâm thu từ (mmHg)'],['dbpHi','HA tâm trương từ (mmHg)'],['hrLo','Mạch thấp hơn (l/ph)'],['hrHi','Mạch cao hơn (l/ph)'],['rrLo','Nhịp thở thấp hơn'],['rrHi','Nhịp thở cao hơn'],['spo2Lo','SpO₂ thấp hơn (%)'],['tLo','Nhiệt độ thấp hơn (°C)'],['tHi','Nhiệt độ từ (°C)']];
@@ -1380,8 +1406,9 @@ function clearLocal(){if(confirm('Xoá toàn bộ dữ liệu lưu trên trình 
 
 
 /* ===================== Phiên bản & đồng hồ ===================== */
-const APP_VERSION='V.20';
+const APP_VERSION='V.21';
 const CHANGELOG=[
+ ['V.21','14/12/2026','Danh mục thuốc cộng dồn: mỗi lần import xem trước số thuốc mới / thay đổi / giữ nguyên rồi bấm Áp dụng; thuốc trùng mã (hoặc tên + hàm lượng) cập nhật theo file mới, thuốc mới thêm vào, thuốc không có trong file vẫn giữ; liều tối đa, nguồn, nguy cơ cao, đường dùng đã nhập được giữ. Kê toa dùng toàn bộ thuốc của mọi lần import; vẫn xem/tải riêng từng lần import.'],
  ['V.20','14/12/2026','Toa thuốc + xử trí ban đầu: chọn thuốc là tự hiện Đơn vị và Đường dùng theo Danh mục thuốc; Đơn vị chọn từ danh sách đơn vị trong danh mục. Đường dùng thống nhất tiếng Việt (Uống, Tiêm tĩnh mạch, Tiêm bắp…), hồ sơ cũ ghi PO/IV/TMC… tự đổi sang tiếng Việt khi in. Danh mục thuốc thêm cột Đường dùng (sửa được, file mẫu/xuất Excel có cột này).'],
  ['V.19','13/12/2026','Toa ra viện theo mẫu: Tên thuốc – hàm lượng, Đơn vị, Đường dùng, Sáng/Trưa/Chiều/Tối, Số ngày, SL tự tính; bản in "TÊN x 02 Viên. Uống. Sáng 1 Viên, Tối 1 Viên." + BS ký cuối toa. Kết cục Chuyển khoa: chọn khoa (Nội TH, Ngoại TH, PT-GMHS, CTCH) hoặc tự gõ; Chuyển viện: chọn nơi đã chuyển hoặc tự gõ. Ô số: xuất viện/chuyển viện = Ra viện + Xin về + Chuyển viện; "Tổng số bệnh nhân nhập viện" = Chuyển khoa + Nhập nội trú. Chuyển khoa/nhập nội trú tự tạo BN nội trú và mở form nhắc bác sĩ hoàn thành. 4 ô số: có số xanh đậm, 0 xanh nhạt, trên 10 cam nhấp nháy.'],
  ['V.18','13/12/2026','Ô Mã ICD-10 (cấp cứu + nội trú): gợi ý ★ các cụm chẩn đoán bác sĩ khoa hay dùng, xếp theo số lần dùng (đồng bộ Google Sheets); bấm lại ô Mã đã chọn sẽ hiện danh sách để đổi mã; gõ tay mã đúng định dạng (kể cả chưa có trong danh mục) được giữ, không bị xoá. Trang ICD-10: sửa được mã của cụm đã học.'],

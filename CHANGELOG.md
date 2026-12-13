@@ -2,6 +2,7 @@
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| V.21 | 14/12/2026 | Danh mục thuốc cộng dồn: import xem trước (mới / thay đổi / giữ nguyên) rồi Áp dụng; thuốc cũ không có trong file vẫn giữ; trường khoa nhập tay được giữ; kê toa dùng toàn bộ thuốc của mọi lần import. |
 | V.20 | 14/12/2026 | Chọn thuốc là tự hiện Đơn vị + Đường dùng theo Danh mục thuốc; Đơn vị chọn từ danh sách đơn vị trong danh mục; Đường dùng thống nhất tiếng Việt (hồ sơ cũ PO/IV… tự đổi khi in); Danh mục thuốc thêm cột Đường dùng. |
 | V.19 | 13/12/2026 | Toa ra viện theo mẫu (Sáng/Trưa/Chiều/Tối, SL tự tính, BS ký cuối toa); Chuyển khoa chọn khoa / Chuyển viện chọn nơi (có tự gõ); ô xuất viện = Ra viện + Xin về + Chuyển viện; "Tổng số bệnh nhân nhập viện" = Chuyển khoa + Nhập nội trú; chuyển khoa tự tạo BN nội trú + nhắc hoàn thành; 4 ô số đổi màu (0 nhạt, có số đậm, >10 cam nhấp nháy). |
 | V.18 | 13/12/2026 | Ô Mã ICD-10: gợi ý ★ cụm chẩn đoán bác sĩ hay dùng, xếp theo số lần dùng; bấm lại ô Mã đã chọn hiện danh sách để đổi mã; mã gõ tay đúng định dạng (kể cả chưa có trong danh mục) được giữ; trang ICD-10 sửa được mã của cụm đã học. |
