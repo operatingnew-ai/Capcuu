@@ -2,6 +2,7 @@
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| V.17 | 13/12/2026 | Bản in: giờ ra/chuyển viện nối vào dòng kết quả ("… vào lúc 18h55, ngày 13/12/2026"); BN nội trú tự chuyển sang ngày sau đến khi bấm "🏁 Hoàn thành – BN ra viện", hiện ngày nằm viện thứ N / tổng số ngày; chẩn đoán nội trú dùng bảng Mã ICD-10 + Tên như cấp cứu; khung gợi ý ICD to, rộng, dễ chọn. |
 | V.16 | 13/12/2026 | Bỏ chữ "Kết cục" trong bản in; thuốc đánh số thứ tự, thuốc nguy cơ cao in đậm (tự nhận diện + cột "Nguy cơ cao" trong danh mục); mã QR + link ở Cài đặt mở chế độ chỉ "Báo cáo trực" (tự kết nối Sheets); nút "✓ Hoàn tất & lưu". |
 | V.15 | 13/12/2026 | Toa thuốc thêm cột Số ngày, SL tự tính = liều/lần × lần/ngày × số ngày (vẫn sửa tay được); ẩn/hiện Dashboard gạt xong bấm Lưu mới áp dụng, lưu lên Google Sheets cho mọi máy; tự đồng bộ Google Sheets mỗi 3 phút. |
 | V.14 | 13/12/2026 | Upload ICD-10 và Danh mục thuốc: nút "📂 Chọn file…", ghi rõ định dạng; tự tìm dòng tiêu đề và cột mã/tên (file có tiêu đề, nhiều cột, nhiều sheet vẫn đọc được); báo lỗi cụ thể khi sai định dạng/PDF scan/mạng chặn thư viện. |
