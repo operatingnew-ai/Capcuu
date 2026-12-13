@@ -58,6 +58,40 @@ Repo GitHub **không chứa dữ liệu bệnh nhân, link Apps Script hay mã t
 
 **E. Cập nhật về sau**: vào repo → bấm vào file cần thay → biểu tượng ⋯ / thùng rác để xoá, hoặc **Add file → Upload files** tải file mới cùng tên đè lên → **Commit changes**. Web tự cập nhật sau 1–3 phút.
 
+## Đồng bộ mọi thiết bị với Google Sheets (từ V.15)
+Mục tiêu: máy nào nhập thì máy khác cũng thấy. Web tự gửi + tải dữ liệu **mỗi 3 phút**, và mỗi khi mở lại tab.
+
+**A. Kiểm tra Google Sheet + Apps Script (làm 1 lần, trên máy tính)**
+1. Mở Google Sheet của khoa (vd "ED_BaoCaoTruc") → menu **Tiện ích mở rộng (Extensions) → Apps Script**.
+2. Bấm vào file `Code.gs` bên trái → bấm vào vùng code → **Ctrl+A** → Delete → mở file `apps-script/Code.gs` trong thư mục `ed-app` bằng Notepad → Ctrl+A, Ctrl+C → quay lại dán (**Ctrl+V**) → bấm **biểu tượng đĩa mềm (Lưu)**.
+3. Lấy mã truy cập: bấm **bánh răng (Cài đặt dự án / Project Settings)** ở cột trái → kéo xuống **Thuộc tính tập lệnh (Script Properties)** → xem dòng `ACCESS_KEY`. Đây là "mật khẩu" của dữ liệu; nên đổi thành chuỗi dễ nhớ với khoa nhưng khó đoán (vd `SIG-capcuu-2026-xx`) → **Lưu**.
+4. Cập nhật bản triển khai: nút xanh **Triển khai (Deploy) → Quản lý tác vụ triển khai (Manage deployments)** → bấm **bút chì** → ô Phiên bản chọn **Phiên bản mới (New version)** → **Triển khai**.
+   - Nếu chưa từng triển khai: **Triển khai → Tác vụ triển khai mới** → bánh răng → **Ứng dụng web** → Thực thi với tư cách: **Tôi** · Người có quyền truy cập: **Bất kỳ ai** → Triển khai → cấp quyền (Advanced → Go to … → Allow).
+5. Bấm **Sao chép (Copy)** dòng **URL ứng dụng web** (dạng `https://script.google.com/macros/s/…/exec`). Gửi URL + ACCESS_KEY cho nhân sự khoa qua kênh nội bộ (không đăng lên nhóm công khai).
+
+**B. Trên MỖI thiết bị (máy tính, điện thoại, máy tính bảng)**
+1. Mở web `https://operatingnew-ai.github.io/Capcuu/` → bấm **Cài đặt** (menu trên cùng).
+2. Dán **Apps Script Web App URL** và **Mã truy cập (ACCESS_KEY)**.
+3. Ô **Tên người dùng**: ghi tên người dùng máy đó (vd "BS Đức Huy" hoặc "Máy trực CC 1") để biết ai sửa hồ sơ.
+4. Bấm **Lưu & kết nối**. Góc trên trang hiện chấm xanh **"Đã đồng bộ HH:MM · tự động 3 phút"** là xong.
+5. Nếu web hỏi **"Gửi dữ liệu đang có trên máy này lên Google Sheets?"**: chỉ bấm **OK** ở máy đã nhập dữ liệu thật trước đó (để đẩy lên Sheet). Máy mới, chưa nhập gì thì bấm **Huỷ**.
+
+**C. Kiểm tra đồng bộ**
+1. Máy A: thêm 1 BN thử → Lưu.
+2. Máy B: đợi tối đa 3 phút (hoặc vào Cài đặt bấm **Đồng bộ lại**) → BN thử hiện ra. Mở Google Sheet sẽ thấy dòng mới ở tab `ED_Patients`.
+3. Xoá BN thử.
+
+**D. Khi gặp lỗi**
+| Góc trên hiện | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| "Chế độ cục bộ" | Máy chưa nhập URL/mã | Làm lại phần B |
+| "Lỗi kết nối: Sai mã truy cập" | ACCESS_KEY gõ sai (phân biệt hoa/thường) | Copy lại mã ở Script Properties |
+| "Lỗi kết nối: Failed to fetch" | URL sai, hoặc lúc triển khai chưa chọn "Bất kỳ ai" | Copy lại URL ở bước A5, kiểm tra quyền truy cập |
+| "N thay đổi chưa gửi" | Mất mạng / mạng bệnh viện chặn Google | Dữ liệu vẫn nằm trên máy, có mạng sẽ tự gửi; hoặc bấm Đồng bộ lại |
+| Máy khác chưa thấy dữ liệu | Chưa tới chu kỳ 3 phút | Cài đặt → Đồng bộ lại, hoặc Ctrl+F5 |
+
+Ghi chú: khi đang mở form nhập/sửa BN hoặc đang gõ, web tạm hoãn tải dữ liệu về (vẫn gửi dữ liệu đi) để không làm mất chữ đang gõ; tải lại ngay khi bạn đóng form.
+
 ## Sử dụng hằng ngày
 - **Lịch trực**: mỗi tháng import nguyên file "Lịch trực ngoài giờ" của bệnh viện (không cần sửa). Web tự nhận 17 vị trí, tháng/năm và dòng tô vàng (trực 24h); báo cáo tự điền tên theo ngày. Trang Lịch trực có 3 chế độ xem: Lịch tháng, Bảng chi tiết, Thống kê số buổi trực; ô tìm tên để xem lịch của 1 người.
 - **Báo cáo trực**: chọn ngày → "+ Thêm BN cấp cứu". Giờ vào trước 07h30 tự tính vào ngày trực hôm trước; tự chia ca 07h30–16h30 / 16h30–07h30.

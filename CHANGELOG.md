@@ -2,6 +2,9 @@
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| V.16 | 13/12/2026 | Bỏ chữ "Kết cục" trong bản in; thuốc đánh số thứ tự, thuốc nguy cơ cao in đậm (tự nhận diện + cột "Nguy cơ cao" trong danh mục); mã QR + link ở Cài đặt mở chế độ chỉ "Báo cáo trực" (tự kết nối Sheets); nút "✓ Hoàn tất & lưu". |
+| V.15 | 13/12/2026 | Toa thuốc thêm cột Số ngày, SL tự tính = liều/lần × lần/ngày × số ngày (vẫn sửa tay được); ẩn/hiện Dashboard gạt xong bấm Lưu mới áp dụng, lưu lên Google Sheets cho mọi máy; tự đồng bộ Google Sheets mỗi 3 phút. |
+| V.14 | 13/12/2026 | Upload ICD-10 và Danh mục thuốc: nút "📂 Chọn file…", ghi rõ định dạng; tự tìm dòng tiêu đề và cột mã/tên (file có tiêu đề, nhiều cột, nhiều sheet vẫn đọc được); báo lỗi cụ thể khi sai định dạng/PDF scan/mạng chặn thư viện. |
 | V.13 | 13/12/2026 | "✎ Sửa hồ sơ" luôn mở form nhập của BN (kể cả khi một phần dữ liệu lỗi hoặc trình duyệt cũ), báo lỗi cụ thể trong form + thanh đỏ đầu trang; tự chuẩn hoá dữ liệu BN tải từ Google Sheets. |
 | V.12 | 13/12/2026 | Ẩn/hiện chuyển sang Dashboard (mục lớn, từng KPI, từng biểu đồ; tắt thì không hiện, không in) + nút In Dashboard; báo cáo trực in đầy đủ như trước. Sửa hồ sơ: thông báo rõ khi lưu/lỗi, thẻ BN vừa lưu nổi bật. Thành phần tua trực có nút "✓ Xác nhận & lưu": tên khác lịch trực cập nhật vào Lịch trực + ghi Lịch sử thay đổi. Chữ ghi chú màu sáng cũ đổi sang màu đậm. |
 | V.11 | 12/12/2026 | Nút ẩn/hiện từng mục trong file báo cáo (phần lớn và từng dòng trong BN cấp cứu/nội trú), mục tắt không in ra PDF/Word/Zalo, hotline luôn hiện; Dashboard thêm 2 biểu đồ tròn % theo chuyên khoa (hội chẩn on-call; nhập viện/chuyển khoa), bấm để lọc chéo. |
