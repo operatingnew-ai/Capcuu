@@ -53,7 +53,7 @@ input.ab{color:#0b63c5;font-weight:600}.rxw.abx{color:#0b63c5}
 .lockbar.open{background:#fff4e0;border-color:#e2a54a}
 input.ro,textarea.ro{background:#f1f3f8;color:#333;cursor:not-allowed}
 .audit{border:1px solid #e2a54a;background:#fffaf0;border-radius:8px;padding:8px 12px;font-size:13px;margin:6px 0}
-.dt24{display:flex;gap:6px;align-items:center}.dt24 .dd{width:118px;flex:0 0 118px}.dt24 .tt{width:96px;flex:0 0 96px}
+.dt24{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0}.dt24 .dd{width:118px;flex:0 0 118px}.dt24 .tt{width:96px;flex:0 0 96px}
 .kcchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chipbtn{border:1px solid var(--line);background:var(--card);color:var(--navy);border-radius:16px;padding:4px 10px;font-size:13px;cursor:pointer}
 .chipbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin:0 0 3px}
@@ -420,9 +420,10 @@ tr.x:hover td{background:var(--hl)}tr.x.on td{background:#fbefd9;font-weight:600
 <div id="inpRemind" class="robar" style="display:none;margin-bottom:10px"></div>
 <fieldset><legend>Hành chính</legend>
   <div class="row"><div style="grid-column:span 2"><label class="req">Họ tên</label><input name="hoTen" style="text-transform:uppercase"></div>
+  <div><label class="req">Mã BN / PID</label><input name="maBN"></div>
   <div><label class="req">Giới tính</label><select name="gioiTinh"><option></option><option>Nam</option><option>Nữ</option></select></div>
   <div><label class="req">Năm sinh</label><input name="namSinh" type="number"></div><div><label class="req">Quốc tịch</label><input name="quocTich" list="dlNat" value="Việt Nam"></div></div>
-  <div class="row"><div><label class="req">Giờ vào viện</label><input name="gioVao" type="datetime-local"></div><div><label>Mã BN</label><input name="maBN"></div>
+  <div class="row"><div style="grid-column:span 2"><label class="req">Giờ vào viện</label><input name="gioVao" type="datetime-local"></div>
   <div><label>Trạng thái <span id="inpLos" class="tag ok" style="margin-left:4px"></span></label><select name="trangThai"><option>Đang điều trị</option><option>Xuất viện</option><option>Chuyển viện</option><option>Tử vong</option></select></div><div><label>Ngày ra (nếu có)</label><input name="ngayRa" type="date"></div></div>
   <p class="note" style="margin:2px 0 8px">BN <b>Đang điều trị</b> sẽ tự chuyển sang báo cáo các ngày sau cho đến khi ra viện. Khi BN ra viện / chuyển viện / tử vong: bấm <button type="button" class="btn sm" onclick="inpDone()">🏁 Hoàn thành – BN ra viện</button> rồi <b>✓ Hoàn tất &amp; lưu</b>.</p>
   <label class="req dxlbl">Chẩn đoán vào viện</label>
@@ -1013,7 +1014,7 @@ function dxVaoFromRecord(p){const a=asArr(p.dxVao);if(a.length)return a;const co
 const dxLine=dn=>dn.length>1?dn.map(x=>L('• '+(x.name||ICD.get(x.code)||''),x.code?[' ('+x.code+')','i']:['',''])):[L((dn[0]?.name||ICD.get(dn[0]?.code)||'Không'),dn[0]?.code?[' ('+dn[0].code+')','i']:['',''])];
 // V.17: số ngày nằm viện (tính theo ngày lịch: ngày vào = ngày 1)
 const losDays=(p,d)=>{const v=String(p.gioVao||'').slice(0,10);if(!v)return 0;const e=(p.trangThai&&p.trangThai!=='Đang điều trị'&&p.ngayRa)?p.ngayRa:d;return Math.max(1,Math.round((new Date(e+'T12:00')-new Date(v+'T12:00'))/864e5)+1)};
-function inpDone(){const f=$('#fInp');f.trangThai.value='Xuất viện';if(!f.ngayRa.value)f.ngayRa.value=curDate;f.trangThai.scrollIntoView?.({block:'center'});toast('Đã chọn Xuất viện ngày '+vnDate(f.ngayRa.value)+' – sửa nếu chuyển viện/tử vong, rồi bấm ✓ Hoàn tất & lưu')}
+function inpDone(){const f=$('#fInp');f.trangThai.value='Xuất viện';if(!f.ngayRa.value)f.ngayRa.value=curDate;f.ngayRa._show?.();f.trangThai.scrollIntoView?.({block:'center'});toast('Đã chọn Xuất viện ngày '+vnDate(f.ngayRa.value)+' – sửa nếu chuyển viện/tử vong, rồi bấm ✓ Hoàn tất & lưu')}
 function dxNhapFromRecord(p){if(p.dxNhap?.length)return p.dxNhap;const codes=p.icdNhap||[],ph=splitDx(p.cdNhap||'');
   if(codes.length)return codes.map((c,i)=>({code:c,name:ph.length===codes.length?ph[i]:(codes.length===1&&p.cdNhap?p.cdNhap:(ICD.get(c)||''))}));return p.cdNhap?[{code:'',name:p.cdNhap}]:[]}
 function copyDx(){const rows=dxRows('dxNhapBody');$('#dxRaBody').innerHTML='';rows.length?rows.forEach(x=>addDx(x)):addDx()}
@@ -1029,13 +1030,14 @@ function maskTime(i){i.addEventListener('input',()=>{let v=i.value.replace(/[^\d
 function maskDate(i){i.addEventListener('input',()=>{let v=i.value.replace(/[^\d]/g,'').slice(0,8);if(v.length>4)v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);else if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);i.value=v})}
 const dmyOK=v=>{const m=String(v).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return'';const d=new Date(+m[3],+m[2]-1,+m[1]);return d.getDate()===+m[1]&&d.getMonth()===+m[2]-1?m[3]+'-'+m[2]+'-'+m[1]:''};
 function dt24(el){if(el._dt)return;el._dt=1;const kind=el.type;el.type='hidden';const w=document.createElement('div');w.className='dt24';
-  w.innerHTML=(kind==='datetime-local'?'<input class="dd" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10">':'')+'<input class="tt" placeholder="HH:MM (24h)" inputmode="numeric" maxlength="5">'+(kind==='datetime-local'?'<button type="button" class="btn sec sm" title="Lấy ngày giờ hiện tại">Bây giờ</button>':'');
-  el.after(w);const di=w.querySelector('.dd'),ti=w.querySelector('.tt');if(di)maskDate(di);maskTime(ti);
-  const push=()=>{const t=/^([01]\d|2[0-3]):[0-5]\d$/.test(ti.value)?ti.value:'';if(kind==='datetime-local'){const d=dmyOK(di.value);di.classList.toggle('miss',!!di.value&&!d);el.value=d&&t?d+'T'+t:''}else el.value=t;
+  const hasD=kind!=='time',hasT=kind!=='date';
+  w.innerHTML=(hasD?'<input class="dd" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10">':'')+(hasT?'<input class="tt" placeholder="HH:MM (24h)" inputmode="numeric" maxlength="5">':'')+(kind==='datetime-local'?'<button type="button" class="btn sec sm" title="Lấy ngày giờ hiện tại">Bây giờ</button>':'');
+  el.after(w);const di=w.querySelector('.dd'),ti=w.querySelector('.tt');if(di)maskDate(di);if(ti)maskTime(ti);
+  const push=()=>{const t=ti&&/^([01]\d|2[0-3]):[0-5]\d$/.test(ti.value)?ti.value:'';if(kind==='date'){const d=dmyOK(di.value);di.classList.toggle('miss',!!di.value&&!d);el.value=d}else if(kind==='datetime-local'){const d=dmyOK(di.value);di.classList.toggle('miss',!!di.value&&!d);el.value=d&&t?d+'T'+t:''}else el.value=t;
     el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
   [di,ti].filter(Boolean).forEach(i=>{i.addEventListener('change',push);i.addEventListener('blur',push);i.addEventListener('input',()=>{if((i===ti&&ti.value.length===5)||(i===di&&di.value.length===10))push()})});
   w.querySelector('button')?.addEventListener('click',()=>{const n=nowHCM();di.value=vnDate(n.slice(0,10));ti.value=n.slice(11,16);push()});
-  el._show=()=>{const v=el.value||'';if(kind==='datetime-local'){di.value=v?vnDate(v.slice(0,10)):'';ti.value=v?v.slice(11,16):''}else ti.value=v.slice(0,5);di?.classList.remove('miss');ti.classList.remove('miss')}}
+  el._show=()=>{const v=el.value||'';if(kind==='date')di.value=v?vnDate(v.slice(0,10)):'';else if(kind==='datetime-local'){di.value=v?vnDate(v.slice(0,10)):'';ti.value=v?v.slice(11,16):''}else ti.value=v.slice(0,5);di?.classList.remove('miss');ti?.classList.remove('miss')}}
 function dtRefresh(f){f.querySelectorAll('input').forEach(el=>{if(el._show)el._show()})}
 function formGet(f){const o={};[...f.elements].forEach(el=>{if(el.name)o[el.name]=el.value.trim()});return o}
 function toggleHC(){const on=$('#fED [name=hoiChan]').value==='Có';$$('#fED .hc').forEach(e=>e.style.opacity=on?1:.45)}
@@ -1485,8 +1487,9 @@ function clearLocal(){if(confirm('Xoá toàn bộ dữ liệu lưu trên trình 
 
 
 /* ===================== Phiên bản & đồng hồ ===================== */
-const APP_VERSION='V.26';
+const APP_VERSION='V.27';
 const CHANGELOG=[
+ ['V.27','19/12/2026','Form BN nội trú: sửa lỗi ô Mã BN đè lên ô giờ vào viện; thứ tự và dấu * giống BN cấp cứu (Họ tên → Mã BN/PID → Giới tính → Năm sinh → Quốc tịch; Mã BN/PID bắt buộc). Ô ngày giờ tự xuống dòng khi màn hình hẹp, không bị chèn; Ngày ra dạng dd/mm/yyyy.'],
  ['V.26','19/12/2026','Bỏ tên BS cuối toa (tên BS Cấp cứu chỉ hiện cạnh Giờ vào viện). Xử trí ban đầu in "Tên thuốc hàm lượng x 01 Đơn vị (Đường dùng)", không lặp hàm lượng, áp dụng cả hồ sơ cũ; toa thiếu đơn vị tự lấy theo danh mục.'],
  ['V.25','19/12/2026','Hành chính BN cấp cứu: Họ tên → Mã BN/PID → Giới tính → Năm sinh → Quốc tịch; Giờ vào viện → BS trực Cấp cứu tiếp nhận; tất cả bắt buộc (*). Bản in: dòng Giờ vào viện ghi kèm "· Tiếp nhận điều trị: Bs. … (BS Cấp cứu)".'],
  ['V.24','19/12/2026','Liều tối đa trong Danh mục thuốc bắt buộc ghi kèm đơn vị (1g, 1000mg, 500mcg); bỏ tự đoán gam; ô thiếu đơn vị báo lỗi khi import/sửa và không dùng để kiểm tra. Nút lưu báo cáo luôn hiện: chưa lưu → "Hoàn tất & lưu"; đã lưu → "Chỉnh sửa báo cáo (ghi lý do)". Được sửa đến 07h30 ngày thứ 2 sau ngày báo cáo (24 giờ sau khi hết ca trực), sau đó khoá vĩnh viễn.'],
@@ -1600,7 +1603,7 @@ function applyReportOnly(){if(!REPORT_ONLY)return;document.body.classList.add('r
   if(!$('#roBar')){const d=document.createElement('div');d.id='roBar';d.className='robar';d.innerHTML=`📱 Chế độ <b>Báo cáo trực</b> · Người nhập: <input id="roUser" placeholder="Tên bạn (vd BS Đức Huy)" value="${esc(CFG.user||'')}"> <span class="note">${online()?'Đang lưu & đồng bộ Google Sheets':'Chưa kết nối Google Sheets – dữ liệu chỉ lưu trên máy này'}</span>`;
     document.querySelector('header.top').after(d);$('#roUser').onchange=e=>{CFG.user=e.target.value.trim();localStorage.setItem('ed_cfg',JSON.stringify(CFG));toast('Đã lưu tên người nhập')}}}
 function renderAll(){buildIcd();const icdBtn=document.querySelector('#nav [data-p=icd]');if(icdBtn)icdBtn.textContent='ICD-10'+((DB.icdSrc||[]).some(x=>x.changed==='yes')?' ●':'');renderRoster();renderDrugs();go(REPORT_ONLY?'report':((location.hash||'#report').slice(1).split('&')[0]||'report'))}
-loadLocal();loadSettings();buildIcd();renderVersion();tick();setInterval(tick,1000);(document.querySelectorAll('#fED input[type=datetime-local],#fED input[type=time],#fInp input[type=datetime-local]').forEach(dt24)),applyReportOnly();renderAll();syncAll();$('#qrKey')&&($('#qrKey').onchange=renderQr);
+loadLocal();loadSettings();buildIcd();renderVersion();tick();setInterval(tick,1000);(document.querySelectorAll('#fED input[type=datetime-local],#fED input[type=time],#fInp input[type=datetime-local],#fInp input[type=date]').forEach(dt24)),applyReportOnly();renderAll();syncAll();$('#qrKey')&&($('#qrKey').onchange=renderQr);
 // V.15: tự đồng bộ Google Sheets mỗi 3 phút (đẩy dữ liệu chưa gửi + kéo dữ liệu mới); tạm hoãn khi đang nhập liệu để không mất chữ đang gõ
 const AUTO_SYNC_MS=3*60*1000;let lastSync=0,syncing=false;
 const busyTyping=()=>!!document.querySelector('dialog[open]')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');

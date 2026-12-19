@@ -2,6 +2,7 @@
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| V.27 | 19/12/2026 | Form BN nội trú: sửa lỗi ô Mã BN đè ô giờ vào viện; thứ tự + dấu * giống BN cấp cứu (Mã BN/PID bắt buộc); Ngày ra dạng dd/mm/yyyy; ô ngày giờ tự xuống dòng khi màn hình hẹp. |
 | V.26 | 19/12/2026 | Bỏ tên BS cuối toa (chỉ còn cạnh Giờ vào viện). Xử trí ban đầu in "Tên thuốc hàm lượng x 01 Đơn vị (Đường dùng)", không lặp hàm lượng, áp dụng cả hồ sơ cũ; toa thiếu đơn vị tự lấy theo danh mục. |
 | V.25 | 19/12/2026 | Hành chính BN cấp cứu: Họ tên → Mã BN/PID → Giới tính → Năm sinh → Quốc tịch; Giờ vào viện → BS trực Cấp cứu tiếp nhận; tất cả bắt buộc (*). Bản in: "Giờ vào viện: 07h22, ngày … · Tiếp nhận điều trị: Bs. … (BS Cấp cứu)". |
 | V.24 | 19/12/2026 | Liều tối đa bắt buộc ghi kèm đơn vị (1g, 1000mg), bỏ tự đoán gam, thiếu đơn vị báo lỗi khi import/sửa. Nút lưu báo cáo luôn hiện ("Chỉnh sửa báo cáo (ghi lý do)" sau khi đã lưu); được sửa đến 07h30 ngày thứ 2 sau ngày báo cáo, sau đó khoá vĩnh viễn. |
