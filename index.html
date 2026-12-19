@@ -48,6 +48,11 @@ h1{font-size:20px;margin:8px 0 2px;color:var(--navy)}h2{font-size:16px;margin:0 
 @keyframes kpBlink{0%,100%{background:#fff4e6}50%{background:#ffd29b}}
 @media (prefers-reduced-motion:reduce){#counts .kp.hot{animation:none;background:#ffe2bf}}
 .dmprev{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;margin-top:6px;color:var(--tx)}.dmstat{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.dmprev details{margin:4px 0}.dmprev summary{cursor:pointer;color:var(--navy);font-weight:600}.dmprev details div{max-height:220px;overflow:auto;font-size:13px;padding:4px 0}
+input.ab{color:#0b63c5;font-weight:600}.rxw.abx{color:#0b63c5}
+.lockbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#eef2fb;border:1px solid #9fb0dd;color:#1b2b5b;border-radius:8px;padding:8px 12px;margin:0 0 8px;font-size:13.5px}.lockbar span{flex:1;min-width:240px}
+.lockbar.open{background:#fff4e0;border-color:#e2a54a}
+input.ro,textarea.ro{background:#f1f3f8;color:#333;cursor:not-allowed}
+.audit{border:1px solid #e2a54a;background:#fffaf0;border-radius:8px;padding:8px 12px;font-size:13px;margin:6px 0}
 .kcchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chipbtn{border:1px solid var(--line);background:var(--card);color:var(--navy);border-radius:16px;padding:4px 10px;font-size:13px;cursor:pointer}
 .chipbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin:0 0 3px}
@@ -190,7 +195,8 @@ tr.x:hover td{background:var(--hl)}tr.x.on td{background:#fbefd9;font-weight:600
 
   <div class="c">
     <div class="bar" style="margin-top:0"><h2 style="margin:0 auto 0 0">Thành phần tua trực</h2><span id="rosterTag" class="tag"></span>
-      <button class="btn sec sm" onclick="fillTeamFromRoster(true)">Lấy lại từ lịch trực</button><button class="btn sm" onclick="confirmTeam()" title="Xác nhận thành phần trực; tên nào khác lịch trực sẽ cập nhật vào Lịch trực và ghi lịch sử thay đổi">✓ Xác nhận &amp; lưu</button></div>
+      <button class="btn sec sm" data-lockhide onclick="fillTeamFromRoster(true)">Lấy lại từ lịch trực</button><button class="btn sm" data-lockhide onclick="confirmTeam()" title="Xác nhận thành phần trực; tên nào khác lịch trực sẽ cập nhật vào Lịch trực và ghi lịch sử thay đổi">✓ Xác nhận &amp; lưu</button></div>
+    <div id="lockBar" class="lockbar" style="display:none"></div>
     <div id="teamMsg" class="note" style="margin:-4px 0 8px"></div>
     <div class="row" id="team"></div>
   </div>
@@ -215,7 +221,7 @@ tr.x:hover td{background:var(--hl)}tr.x.on td{background:#fbefd9;font-weight:600
       <div><label>Ghi chú / sự cố trong ca</label><textarea id="rNote" placeholder="Không"></textarea></div>
       <div><label>Bác sĩ trực ký (ghi rõ họ tên). Tự lấy tên BS trực Nội trú + BS trực Cấp cứu, nhiều người cách nhau dấu /</label><input id="rSign" list="dlStaff"><p class="note">Lưu ý: không để trống ô nào (không có thông tin ghi "Không"); mục có dấu * bắt buộc.</p></div>
     </div>
-    <p class="note" id="repVer"></p><div class="bar"><button class="btn" onclick="saveReport()">✓ Hoàn tất &amp; lưu báo cáo</button><button class="btn gold" onclick="printReport()">In / Xuất PDF</button><button class="btn sec" onclick="exportDocx()">Tải file Word (.docx)</button><button class="btn sec" onclick="copyText()">Sao chép dạng văn bản (Zalo)</button></div>
+    <p class="note" id="repVer"></p><div id="auditBox"></div><div class="bar"><button class="btn" data-lockhide onclick="saveReport()">✓ Hoàn tất &amp; lưu báo cáo</button><button class="btn gold" onclick="printReport()">In / Xuất PDF</button><button class="btn sec" onclick="exportDocx()">Tải file Word (.docx)</button><button class="btn sec" onclick="copyText()">Sao chép dạng văn bản (Zalo)</button></div>
   </div>
 </section>
 
@@ -305,7 +311,7 @@ tr.x:hover td{background:var(--hl)}tr.x.on td{background:#fbefd9;font-weight:600
     <div class="bar" style="margin-top:0"><label class="btn" style="margin:0;color:#fff">📂 Chọn file danh mục thuốc…<input type="file" id="drugFile" accept=".xlsx,.xls,.xlsm,.ods,.csv" class="hide"></label><button class="btn sec" onclick="downloadDrugTemplate()">Tải file mẫu</button><input id="drugSearch" placeholder="Tìm thuốc..." style="width:220px"></div>
     <div class="bar"><label style="margin:0">Phiên bản danh mục</label><select id="drugVer" style="width:auto;min-width:320px"></select><button class="btn sec sm" onclick="exportDrugVer()">Tải Excel phiên bản đang xem</button><span id="drugVerTag" class="tag"></span></div>
     <div class="note"><b>Danh mục cộng dồn:</b> mỗi lần import, web cho xem trước số thuốc mới / thay đổi / giữ nguyên rồi mới áp dụng. Thuốc trùng mã (hoặc trùng tên + hàm lượng) được cập nhật theo file mới; thuốc mới được thêm vào; thuốc không có trong file vẫn giữ để kê toa. Liều tối đa, nguồn liều, nguy cơ cao, đường dùng khoa đã nhập được giữ nếu file mới để trống. Có thể xem riêng từng lần import trong ô bên trên.</div>
-    <div id="drugMsg" class="note">Nhận file <b>Excel (.xlsx, .xls), .ods hoặc CSV</b> (PDF/Word chưa đọc được, hãy mở bằng Excel rồi lưu .xlsx). File có dòng tiêu đề phía trên vẫn được. Cột nhận dạng: Mã thuốc, Tên thuốc, Hoạt chất, Hàm lượng, Dạng bào chế, Đơn vị, Đường dùng, Tồn kho, Liều tối đa/lần (mg), Liều tối đa/ngày (mg), Nguồn liều.</div>
+    <div id="drugMsg" class="note">Nhận file <b>Excel (.xlsx, .xls), .ods hoặc CSV</b> (PDF/Word chưa đọc được, hãy mở bằng Excel rồi lưu .xlsx). File có dòng tiêu đề phía trên vẫn được. Cột nhận dạng: Mã thuốc, Tên thuốc, Hoạt chất, Hàm lượng, Dạng bào chế, Đơn vị, Đường dùng, Tồn kho, Nguy cơ cao, Kháng sinh, Liều tối đa/lần (mg), Liều tối đa/ngày (mg), Nguồn liều.</div>
     <div class="f"><b>Thuốc nguy cơ cao (★, in đậm trong báo cáo):</b> cột "Nguy cơ cao" để <i>Tự động</i> thì hệ thống nhận theo nhóm thuốc nguy cơ cao của ISMP (insulin, thuốc chống đông/tiêu sợi huyết, KCl/MgSO₄ đậm đặc, NaCl ≥3%, glucose ≥20%, opioid, an thần/gây mê tĩnh mạch, giãn cơ, vận mạch, chống loạn nhịp TM, digoxin, oxytocin, sulfonylurea…). Khoa Dược chọn <i>Có/Không</i> để chỉnh theo danh mục của bệnh viện.</div>
     <div class="f"><b>Cảnh báo liều:</b> hệ thống chỉ so sánh liều kê với mức tối đa do khoa nhập (từ Dược thư Quốc gia hoặc hướng dẫn nội bộ), ghi rõ nguồn. Phần mềm không tự lấy số liệu từ Dược thư và chưa tính liều theo cân nặng, tuổi, chức năng gan thận. Cảnh báo chỉ để nhắc, bác sĩ vẫn là người quyết định.</div>
   </div>
@@ -794,7 +800,7 @@ async function toggleRpt(k){const rep=DB.reports.find(r=>r.id===curDate)||report
 const pKeys=(v,k)=>splitPeople(String(v||'').replace(/\s*\(.*?\)/g,''),k).map(x=>x.key).join('|');
 function teamDiff(){const ro=rosterFor(curDate)||{};return TEAM.map(([k,l])=>({k,l,a:String(ro[k]||''),b:($('#t-'+k)?.value||'').trim()})).filter(x=>pKeys(x.a,x.k)!==pKeys(x.b,x.k))}
 function updTeamTag(){const rep=reportFor(curDate),ok=rep.teamOK,d=teamDiff();const el=$('#teamMsg');if(!el)return;
-  el.innerHTML=(d.length?`<span class="tag warn">Khác lịch trực ${d.length} vị trí: ${esc(d.map(x=>x.l).join(', '))}</span> Bấm <b>✓ Xác nhận &amp; lưu</b> để cập nhật vào Lịch trực.`:'<span class="tag ok">Khớp lịch trực</span>')+
+  el.innerHTML=(d.length?`<span class="tag warn">Khác lịch trực ${d.length} vị trí: ${esc(d.map(x=>x.l).join(', '))}</span> `+(isLockedRep(rep)?'Báo cáo đã chốt: nếu lịch trực thay đổi sau khi chốt, bấm <b>✎ Mở khoá để điều chỉnh</b> (ghi lý do) rồi sửa tên.':'Bấm <b>✓ Xác nhận &amp; lưu</b> để cập nhật vào Lịch trực.'):'<span class="tag ok">Khớp lịch trực</span>')+
     (ok?` <span class="tag ok">✓ Đã xác nhận ${esc(fmtVN(ok.at))}${ok.by?' · '+esc(ok.by):''}</span>`:' <span class="tag">Chưa xác nhận</span>')}
 async function confirmTeam(){const d=teamDiff(),now=nowHCM(),by=CFG.user||'';const rep=reportFor(curDate);
   if(d.length){const old=rosterFor(curDate);const dt=new Date(curDate+'T12:00');
@@ -811,7 +817,7 @@ function renderReport(){
   const rep=reportFor(curDate);
   $('#team').innerHTML=TEAM.map(([k,l])=>`<div><label>${l}</label><input id="t-${k}" list="dlStaff" value="${esc(rep.team?.[k]||'')}"></div>`).join('');
   fillTeamFromRoster(false);$('#team').oninput=updTeamTag;updTeamTag();
-  $('#rNote').value=rep.note||'';$('#rSign').value=rep.sign||signDefault();$('#repVer').textContent=rep.rev?`Báo cáo đã lưu ${rep.rev} lần · lần gần nhất ${fmtVN(rep.updatedVN)}${rep.updatedBy?' bởi '+rep.updatedBy:''}`:'Báo cáo chưa được lưu.';
+  $('#rNote').value=rep.note||'';$('#rSign').value=rep.sign||signDefault();$('#repVer').textContent=rep.rev?`Báo cáo đã lưu ${rep.rev} lần · lần gần nhất ${fmtVN(rep.updatedVN)}${rep.updatedBy?' bởi '+rep.updatedBy:''}`:'Báo cáo chưa được lưu.';applyLockUI();
   const {r,auto}=counts(curDate);
   $('#counts').innerHTML=CNT.map(([k,l])=>`<div class="kp ${+r[k]>10?'hot':+r[k]>0?'has':'zero'}"><b>${pad(r[k])}</b><span>${l}${r[k]!==auto[k]?' <span class="tag warn">ghi đè</span>':''}</span></div>`).join('');
   const ed=edFor(curDate);
@@ -833,9 +839,30 @@ function renderReport(){
 function shiftDate(n){curDate=addDays(curDate,n);renderReport()}
 $('#rDate').onchange=e=>{curDate=e.target.value;renderReport()};
 function signDefault(){const seen=new Set();return ['noiTru','capCuu'].flatMap(k=>String($('#t-'+k)?.value||'').split(/\s*\/\s*/)).map(x=>x.trim()).filter(x=>{const k=personKey(x);if(!x||seen.has(k))return false;seen.add(k);return true}).join(' / ')}
-async function saveReport(){const rep=reportFor(curDate);rep.team={};TEAM.forEach(([k])=>rep.team[k]=$('#t-'+k).value.trim());rep.note=$('#rNote').value;rep.sign=$('#rSign').value;
-  rep.counts=counts(curDate).r;await save('Reports',rep);renderReport();toast('Đã lưu báo cáo '+vnDate(curDate))}
-function editCounts(){const rep=reportFor(curDate),{auto}=counts(curDate);$('#cntForm').innerHTML=CNT.map(([k,l])=>`<div><label>${l} (tự tính: ${auto[k]})</label><input type="number" id="c-${k}" value="${rep.override?.[k]??''}"></div>`).join('');dlgCnt.showModal()}
+// V.22: báo cáo đã "Hoàn tất & lưu" bị KHOÁ (thành phần tua trực, ghi chú, chữ ký, số liệu). Muốn sửa phải mở khoá + ghi lý do;
+// mọi thay đổi sau khi chốt được ghi lại (ai, lúc nào, cũ → mới, lý do) và in kèm ghi chú cuối báo cáo. In/Word/Zalo luôn lấy bản đã lưu.
+const isLockedRep=rep=>!!(rep&&(rep.locked||rep.counts)&&!rep.unlock);
+const repSnap=rep=>{const o={};TEAM.forEach(([k,l])=>o['t-'+k]=[l,String(rep.team?.[k]||'').trim()]);o.note=['Ghi chú / sự cố',String(rep.note||'').trim()];o.sign=['Bác sĩ trực ký',String(rep.sign||'').trim()];return o};
+function curSnap(){const o={};TEAM.forEach(([k,l])=>o['t-'+k]=[l,$('#t-'+k).value.trim()]);o.note=['Ghi chú / sự cố',$('#rNote').value.trim()];o.sign=['Bác sĩ trực ký',$('#rSign').value.trim()];return o}
+async function saveReport(){const rep=DB.reports.find(r=>r.id===curDate)||reportFor(curDate);const now=nowHCM(),by=CFG.user||'';
+  if(isLockedRep(rep)){toast('Báo cáo đã chốt. Bấm "✎ Mở khoá để điều chỉnh" nếu cần sửa.');return}
+  if(rep.unlock){const a=repSnap(rep),b=curSnap();const ch=Object.keys(b).filter(k=>a[k][1]!==b[k][1]).map(k=>({f:b[k][0],o:a[k][1],n:b[k][1]}));
+    rep.audit=[...(rep.audit||[]),{at:now,by,reason:rep.unlock.reason,changes:ch}];delete rep.unlock}
+  rep.team={};TEAM.forEach(([k])=>rep.team[k]=$('#t-'+k).value.trim());rep.note=$('#rNote').value;rep.sign=$('#rSign').value;
+  rep.counts=counts(curDate).r;rep.locked={at:rep.locked?.at||now,by:rep.locked?.by||by};await save('Reports',rep);renderReport();toast('Đã lưu và chốt báo cáo '+vnDate(curDate))}
+function askUnlock(){$('#lockBar').innerHTML=`🔒 <b>Mở khoá để điều chỉnh</b> – lý do (bắt buộc): <input id="unlockWhy" placeholder="vd: đổi người trực CĐHA theo phân công lại" style="flex:1;min-width:240px"><button class="btn sm" onclick="doUnlock()">Mở khoá</button><button class="btn sec sm" onclick="renderReport()">Huỷ</button>`;$('#unlockWhy').focus()}
+async function doUnlock(){const why=$('#unlockWhy').value.trim();if(!why){$('#unlockWhy').classList.add('miss');toast('Phải ghi lý do mở khoá');return}
+  const rep=DB.reports.find(r=>r.id===curDate)||reportFor(curDate);rep.unlock={at:nowHCM(),by:CFG.user||'',reason:why};await save('Reports',rep);renderReport();toast('Đã mở khoá. Sửa xong bấm ✓ Hoàn tất & lưu báo cáo để chốt lại.')}
+function applyLockUI(){const rep=reportFor(curDate),lk=isLockedRep(rep),bar=$('#lockBar');
+  ['#rNote','#rSign',...TEAM.map(([k])=>'#t-'+k)].forEach(s=>{const e=$(s);if(e){e.readOnly=lk;e.classList.toggle('ro',lk)}});
+  document.querySelectorAll('[data-lockhide]').forEach(e=>e.style.display=lk?'none':'');
+  const L=rep.locked||{at:rep.updatedVN,by:rep.updatedBy};
+  if(lk){bar.style.display='flex';bar.className='lockbar';bar.innerHTML=`🔒 <span>Báo cáo đã chốt lúc <b>${esc(fmtVN(L.at))}</b>${L.by?' bởi <b>'+esc(L.by)+'</b>':''}. Tên người trực, ghi chú, chữ ký và số liệu không sửa được.</span><button class="btn sec sm" onclick="askUnlock()">✎ Mở khoá để điều chỉnh</button>`}
+  else if(rep.unlock){bar.style.display='flex';bar.className='lockbar open';bar.innerHTML=`🔓 <span>Đang điều chỉnh sau khi chốt (mở lúc ${esc(fmtVN(rep.unlock.at))}${rep.unlock.by?' bởi '+esc(rep.unlock.by):''} · lý do: ${esc(rep.unlock.reason)}). Sửa xong bấm <b>✓ Hoàn tất &amp; lưu báo cáo</b> để chốt lại – thay đổi sẽ được ghi nhận. Chưa chốt thì chưa in được.</span>`}
+  else bar.style.display='none';
+  const au=rep.audit||[];$('#auditBox').innerHTML=au.length?`<div class="audit"><b>Lịch sử điều chỉnh sau khi chốt (${au.length} lần)</b>${au.slice().reverse().map(a=>`<div>• ${esc(fmtVN(a.at))}${a.by?' · '+esc(a.by):''} · lý do: ${esc(a.reason||'')}: ${a.changes.length?a.changes.map(c=>esc(c.f)+': "'+esc(c.o||'∅')+'" → "'+esc(c.n||'∅')+'"').join('; '):'không đổi nội dung'}</div>`).join('')}</div>`:''}
+function canExport(){const rep=reportFor(curDate);if(isLockedRep(rep))return true;toast(rep.unlock?'Báo cáo đang mở khoá: bấm ✓ Hoàn tất & lưu báo cáo để chốt lại rồi mới in/xuất.':'Bấm ✓ Hoàn tất & lưu báo cáo (chốt báo cáo) trước khi in/xuất.');return false}
+function editCounts(){if(isLockedRep(reportFor(curDate))){toast('Báo cáo đã chốt. Mở khoá để điều chỉnh số liệu.');return}const rep=reportFor(curDate),{auto}=counts(curDate);$('#cntForm').innerHTML=CNT.map(([k,l])=>`<div><label>${l} (tự tính: ${auto[k]})</label><input type="number" id="c-${k}" value="${rep.override?.[k]??''}"></div>`).join('');dlgCnt.showModal()}
 async function saveCounts(){const rep=reportFor(curDate);rep.override={};CNT.forEach(([k])=>{const v=$('#c-'+k).value;if(v!=='')rep.override[k]=+v});
   rep.team=rep.team||{};TEAM.forEach(([k])=>rep.team[k]=$('#t-'+k).value.trim());await save('Reports',rep);dlgCnt.close();renderReport()}
 
@@ -887,6 +914,10 @@ function rxHead(mode){return '<tr>'+RXCOL[mode].map(([,l])=>`<th>${l}</th>`).joi
 const deacc=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
 const HA_RE=/insulin|heparin|enoxaparin|fondaparinux|warfarin|acenocoumarol|rivaroxaban|apixaban|dabigatran|alteplase|streptokinase|tenecteplase|kali clorid|kali chlorid|potassium chlorid|\bkcl\b|kali phosphat|magnesi sulfat|magnesium sulfat|(natri clorid|nacl)\s*(3|5|10)\s*%|(glucose|dextrose)\s*(20|30|50)\s*%|morphin|fentanyl|pethidin|meperidin|oxycodon|methadon|hydromorphon|sufentanil|remifentanil|midazolam|lorazepam|dexmedetomidin|propofol|ketamin|etomidat|thiopental|succinylcholin|suxamethonium|rocuronium|vecuronium|atracurium|cisatracurium|adrenalin|epinephrin|noradrenalin|norepinephrin|dopamin|dobutamin|vasopressin|terlipressin|phenylephrin|amiodaron|digoxin|milrinon|nitroglycerin|nitroprussid|esmolol|methotrexat|oxytocin|glibenclamid|gliclazid|glimepirid|glipizid|promethazin/;
 const HA_YES=v=>/^(co|x|yes|y|1|true|nguy co cao)$/.test(deacc(v).trim()),HA_NO=v=>/^(khong|no|n|0|false)$/.test(deacc(v).trim());
+// V.22: kháng sinh (tô xanh biển). Ưu tiên cột "Kháng sinh" trong danh mục; để trống thì nhận theo tên hoạt chất/biệt dược
+const ABX_RE=/amoxicil|augmentin|klamentin|curam|ampicil|unasyn|penicil|oxacil|cloxacil|piperacil|tazocin|tazobactam|sulbactam|cef[a-z]*|ceph|zinnat|rocephin|imipenem|meropenem|ertapenem|carbapenem|aztreonam|vancomycin|teicoplanin|linezolid|azithromycin|zithromax|clarithromycin|erythromycin|roxithromycin|spiramycin|rovamycin|doxycyclin|tetracyclin|minocyclin|tigecyclin|gentamicin|amikacin|tobramycin|neomycin|ciprofloxacin|levofloxacin|moxifloxacin|ofloxacin|norfloxacin|metronidazol|tinidazol|secnidazol|clindamycin|lincomycin|cotrimoxazol|co-trimoxazol|sulfamethoxazol|trimethoprim|bactrim|nitrofurantoin|fosfomycin|colistin|polymyxin|chloramphenicol|rifampicin|fusidic|mupirocin/;
+function isAntibiotic(ten){const d=findDrug(ten);if(d&&HA_YES(d.khangSinh))return true;if(d&&HA_NO(d.khangSinh))return false;return ABX_RE.test(deacc((ten||'')+' '+(d?.hoatChat||'')+' '+(d?.tenThuoc||'')))}
+const rxStyle=ten=>(isHighAlert(ten)?'b':'')+(isAntibiotic(ten)?'u':'');
 function isHighAlert(ten){const d=findDrug(ten);if(d&&HA_YES(d.nguyCoCao))return true;if(d&&HA_NO(d.nguyCoCao))return false;return HA_RE.test(deacc((ten||'')+' '+(d?.hoatChat||'')+' '+(d?.tenThuoc||'')))}
 function unitsPerDose(lieu,d){const s=String(lieu||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim();
   const m=s.match(/^(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?\s*(mg|g|mcg|ug|vien|v|ong|lo|goi|chai|tui|nhat|mieng|ml)?\b/);if(!m)return null;
@@ -906,7 +937,7 @@ function addRx(r={},mode='toa'){const body=$(mode==='toa'?'#rxBody':'#bdBody');c
     k==='duong'?`<td style="min-width:130px"><input list="dlRoute" data-k="duong" value="${esc(routeVN(r.duong))}"></td>`:k==='dv'?`<td style="width:80px"><input list="dlUnit" data-k="dv" value="${esc(r.dv||'')}" placeholder="${ph||''}"></td>`:/^(s|tr|c|t|ngay)$/.test(k)&&mode==='toa'?`<td style="width:62px"><input data-k="${k}" value="${esc(r[k]||'')}" placeholder="${ph||''}" inputmode="decimal" style="text-align:center"></td>`:`<td><input data-k="${k}" value="${esc(r[k]||'')}" placeholder="${ph||''}"></td>`).join('')+`<td><button type="button" class="btn dan sm" onclick="this.closest('tr').remove()">×</button></td>`;
   if(mode==='toa'&&(r.lieu||r.lan))tr._old={lieu:r.lieu||'',lan:r.lan||''}; // toa cũ (Liều/lần, Lần/ngày)
   const get=()=>{const o={...(tr._old||{})};tr.querySelectorAll('input').forEach(i=>o[i.dataset.k]=i.value.trim());if(hasBuoi(o)){delete o.lieu;delete o.lan}return o};
-  const chk=()=>{const o=get(),d=findDrug(o.ten),w=tr.querySelector('.rxw');const msg=doseWarn(rxDose(o)),ha=o.ten&&isHighAlert(o.ten);w.textContent=[msg,ha?'★ Thuốc nguy cơ cao':''].filter(Boolean).join(' · ');w.className='rxw '+(msg||ha?'warn':'');tr.querySelector('[data-k=ten]').classList.toggle('ha',!!ha);
+  const chk=()=>{const o=get(),d=findDrug(o.ten),w=tr.querySelector('.rxw');const msg=doseWarn(rxDose(o)),ha=o.ten&&isHighAlert(o.ten),ab=o.ten&&isAntibiotic(o.ten);tr._warn=msg;w.textContent=[msg?msg+(/^⚠ liều|mg\/ngày >/.test(msg)?' – không lưu được':''):'',ha?'★ Thuốc nguy cơ cao':'',ab?'● Kháng sinh':''].filter(Boolean).join(' · ');w.className='rxw '+(msg||ha?'warn':ab?'abx':'');tr.querySelector('[data-k=ten]').classList.toggle('ha',!!ha);tr.querySelector('[data-k=ten]').classList.toggle('ab',!!ab);
     if(d&&tr._drug!==d.id){tr._drug=d.id;const dv=tr.querySelector('[data-k=dv]');if(dv&&d.donVi)dv.value=d.donVi;const du=tr.querySelector('[data-k=duong]'),rt=drugRoute(d);if(du&&rt)du.value=rt;tr.querySelectorAll('[data-k=s],[data-k=tr],[data-k=c],[data-k=t]').forEach(i=>i.placeholder=d.donVi||'')}
     const du=tr.querySelector('[data-k=duong]');if(du&&du.value){const v=routeVN(du.value);if(v!==du.value)du.value=v}};
   {const ti=tr.querySelector('[data-k=ten]');ti.addEventListener('input',()=>{if(findDrug(ti.value))chk()})}
@@ -1046,6 +1077,10 @@ async function saveED_(){
   const f=$('#fED');const o=formGet(f);o.hoTen=o.hoTen.toUpperCase();
   o.dxNhap=dxRows('dxNhapBody');o.icdNhap=o.dxNhap.map(x=>x.code).filter(Boolean);o.cdNhap=o.dxNhap.map(x=>x.name||ICD.get(x.code)||x.code).join(' + ');o.dxRa=dxRows();o.icdRa=o.dxRa.map(x=>x.code).filter(Boolean);o.cdRa=o.dxRa.map(x=>x.name||ICD.get(x.code)||x.code).join(' + ');
   o.toa=rxRows('toa');o.bd=rxRows('bd');o.raVitals={ha:o.raHa,mach:o.raMach,nhipTho:o.raNhipTho,spo2:o.raSpo2,nhietDo:o.raNhiet};o.sinhHieuBatThuong=Object.keys(vitalFlags(o)).map(k=>VLBL[k]).join(', ');
+  // V.22: liều vượt mức tối đa trong danh mục → không cho lưu (cảnh báo chỉ hiện trong form, không in ra báo cáo)
+  const over=[...$('#bdBody').children,...$('#rxBody').children].filter(tr=>/^⚠ liều|mg\/ngày >/.test(tr._warn||''));
+  over.forEach(tr=>tr.querySelector('[data-k=ten]')?.classList.add('miss'));
+  if(over.length){reqBox(f,'Chưa lưu được. Liều thuốc vượt mức tối đa trong Danh mục thuốc: '+over.map(tr=>tr.querySelector('[data-k=ten]').value+' ('+tr._warn.replace(/^⚠\s*/,'')+')').join('; ')+'. Sửa liều/số lần cho đúng rồi lưu lại.');over[0].scrollIntoView?.({block:'center'});return}
   if(!checkReq(f,[[o.dxNhap.length>0,'Chẩn đoán nhập viện',$('#dxNhapBody [data-k=code]')],[!(o.ketCuc==='Chuyển khoa'||o.ketCuc==='Chuyển viện')||String(o.noiChuyen||'').trim(),o.ketCuc==='Chuyển khoa'?'Khoa chuyển đến':'Nơi chuyển viện',f.querySelector('[name=noiChuyen]')]]))return;
   const old=editingED?DB.ed.find(x=>x.id===editingED):null;
   if(old&&isLocked(old)){toast('Hồ sơ đã quá '+EDIT_HOURS+' giờ, không được sửa');return}
@@ -1089,7 +1124,7 @@ const ck=(on,t)=>(on?'☒':'☐')+' '+t;
 const L=(...runs)=>runs.map(r=>typeof r==='string'?[r,'']:r);
 const txtLines=s=>String(s||'Không').split('\n').map(x=>L(x));
 function reportModel(){
-  const ed=edFor(curDate),inp=inpFor(curDate),{r}=counts(curDate);const team={};TEAM.forEach(([k])=>team[k]=$('#t-'+k).value);
+  const ed=edFor(curDate),inp=inpFor(curDate),{r}=counts(curDate);const team={};const RP0=reportFor(curDate);TEAM.forEach(([k])=>team[k]=isLockedRep(RP0)?(RP0.team?.[k]||''):$('#t-'+k).value);
   const B=[];const kv=rows=>{rows=rows.filter(r=>r[1]&&r[1].length&&!(r[2]&&HID(r[2])));if(rows.length)B.push({t:'kv',rows})}; // ẩn mục không có dữ liệu
   const has=x=>String(x??'').trim()!=='',opt=s=>has(s)?txtLines(s):[];
   const icdTxt=a=>(a||[]).length?[' (ICD-10: '+a.join('; ')+')','i']:['',''];
@@ -1114,13 +1149,13 @@ function reportModel(){
     const xt=[...X('x_cdr',dxr.length?[L('• Chẩn đoán ra viện / chuyển khoa:'),...dxr.map(x=>L('    '+(x.name||ICD.get(x.code)||''),x.code?[' ('+x.code+')','i']:['','']))]:[]),
       ...X('x_kc',has(kc)?[L('• ',[kcTxt,'b'],has(p.gioRa)?[' vào lúc '+vnDT(p.gioRa),'']:['',''])]:[]),...X('x_gio',!has(kc)&&has(p.gioRa)?[L('• Vào lúc: '+vnDT(p.gioRa))]:[]),
       ...X('x_db',has(p.dienBienRa)||rv?[L('• Diễn biến trước ra viện:'+(has(p.dienBienRa)?' '+p.dienBienRa:'')),...(rv?vitalLines({...p.raVitals,spo2Mode:'KT'}).map(l=>[['    ',''],...l]):[])]:[]),
-      ...X('x_toa',(p.toa||[]).length||has(p.toaText)?[L('• Xử trí / toa thuốc:'),...(p.toa||[]).map((x,i)=>L('    '+(i+1)+'. ',[rxText(x,'toa'),isHighAlert(x.ten)?'b':''],x.canhBao?['  '+x.canhBao,'ir']:['',''])),...(has(p.toaText)?[L('    '+p.toaText)]:[]),...((p.toa||[]).length&&has(p.bsCC)?[L('                                        ',['BS. '+String(p.bsCC).toUpperCase(),'b'])]:[])]:[]),
+      ...X('x_toa',(p.toa||[]).length||has(p.toaText)?[L('• Xử trí / toa thuốc:'),...(p.toa||[]).map((x,i)=>L('    '+(i+1)+'. ',[rxText(x,'toa'),rxStyle(x.ten)])),...(has(p.toaText)?[L('    '+p.toaText)]:[]),...((p.toa||[]).length&&has(p.bsCC)?[L('                                        ',['BS. '+String(p.bsCC).toUpperCase(),'b'])]:[])]:[]),
       ...X('x_tk',p.taiKham==='Không hẹn'?[L('• Tái khám: Không hẹn')]:p.taiKham==='Đã hẹn'?[L('• Tái khám: Đã hẹn'+(p.ngayTaiKham?' ngày '+vnDate(p.ngayTaiKham):''))]:[]),
       ...X('x_dd',has(p.danDo)?[L('• Dặn dò: '+p.danDo)]:[])];
     kv([['Họ tên, giới tính, năm sinh, quốc tịch *',hanhChanh(p)],['Giờ vào viện *',[L(vnDT(p.gioVao))]],['Lí do vào viện *',txtLines(p.lyDo)],
       ['Sinh hiệu',vitalLines(p,{hw:true}),'f_vital'],
       ['Lâm sàng *',[L(['Tóm tắt quá trình bệnh lý và diễn biến lâm sàng:','i']),...txtLines(p.lamSang),...(p.khamLS?[L(['Khám lâm sàng: ','b'],p.khamLS)]:[])],'f_ls'],
-      ['Xử trí ban đầu',[...(p.bd||[]).map((x,i)=>L([(i+1)+'. '+rxText(x,'bd'),isHighAlert(x.ten)?'b':''],x.canhBao?['  '+x.canhBao,'ir']:['',''])),...opt(p.xuTriBD)],'f_bd'],['Cận lâm sàng: Xét nghiệm máu, XQ, …',opt(p.cls),'f_cls'],['Hội chẩn on-call *',hc(p),'f_hc'],
+      ['Xử trí ban đầu',[...(p.bd||[]).map((x,i)=>L([(i+1)+'. '+rxText(x,'bd'),rxStyle(x.ten)])),...opt(p.xuTriBD)],'f_bd'],['Cận lâm sàng: Xét nghiệm máu, XQ, …',opt(p.cls),'f_cls'],['Hội chẩn on-call *',hc(p),'f_hc'],
       ['Chẩn đoán nhập viện *',(dn=>dn.length>1?dn.map(x=>L('• '+(x.name||ICD.get(x.code)||''),x.code?[' ('+x.code+')','i']:['',''])):[L((dn[0]?.name||ICD.get(dn[0]?.code)||'Không'),dn[0]?.code?[' ('+dn[0].code+')','i']:['',''])])(dxNhapFromRecord(p)),'f_cdn'],['Xử trí *',xt,'f_xt']])};
   const day=ed.filter(p=>shiftOf(refT(p))==='day'),night=ed.filter(p=>shiftOf(refT(p))==='night');
   if(!HID('day')){B.push({t:'band',text:'BỆNH NHÂN CẤP CỨU CA 07H30–16H30'});day.length?day.forEach(edBlock):B.push({t:'p',lines:[L('Không')]})}
@@ -1132,16 +1167,18 @@ function reportModel(){
     const rows=[['Họ tên, giới tính, năm sinh, quốc tịch *',hanhChanh(p)],['Giờ vào viện *',[L(vnDT(p.gioVao))]],['Chẩn đoán vào viện *',dxLine(dxVaoFromRecord(p))],['Thời gian nằm viện',[out?L('Nằm viện '+losDays(p,curDate)+' ngày – '+(p.trangThai||'').toLowerCase()+' ngày '+vnDate(p.ngayRa)):L('Ngày nằm viện thứ '+losDays(p,curDate))]]];
     if(!out)rows.push(['Diễn biến & sinh hiệu hiện tại *',[...opt(d.dienBien),...vitalLines(d)],'i_db'],['Xử trí & theo dõi tiếp theo *',opt(d.xuTri),'i_xt']);
     kv(rows)});
-  if(!HID('note')&&$('#rNote').value.trim()){B.push({t:'h',text:'GHI CHÚ / SỰ CỐ TRONG CA'});B.push({t:'p',lines:txtLines($('#rNote').value)})}
+  const RP=reportFor(curDate),LK=isLockedRep(RP),noteV=LK?String(RP.note||''):$('#rNote').value,signV=LK?String(RP.sign||''):$('#rSign').value;
+  if(!HID('note')&&noteV.trim()){B.push({t:'h',text:'GHI CHÚ / SỰ CỐ TRONG CA'});B.push({t:'p',lines:txtLines(noteV)})}
+  if((RP.audit||[]).length){const a=RP.audit[RP.audit.length-1];B.push({t:'p',lines:[L(['Báo cáo đã điều chỉnh sau khi chốt '+RP.audit.length+' lần; lần gần nhất '+fmtVN(a.at)+(a.by?' bởi '+a.by:'')+' – lý do: '+(a.reason||'')+(a.changes.length?' ('+a.changes.map(c=>c.f+': '+(c.o||'∅')+' → '+(c.n||'∅')).join('; ')+')':'')+'.','i'])]})}
   if(!HID('luuy'))B.push({t:'p',lines:[L(['Lưu ý: mục có dấu * là bắt buộc; mục không có thông tin không hiển thị trong báo cáo.','i'])]});
-  if(!HID('sign'))B.push({t:'sign',names:$('#rSign').value.split(/\s*\/\s*/).map(x=>x.trim()).filter(Boolean)});
+  if(!HID('sign'))B.push({t:'sign',names:signV.split(/\s*\/\s*/).map(x=>x.trim()).filter(Boolean)});
   return B;
 }
 
 /* ---- Bản in / PDF: dùng giấy tiêu đề SIG (assets/letterhead.jpg) ---- */
 function reportHTML(){
   const abs=u=>new URL(u,location.href).href;
-  const run=([t,st])=>{let h=esc(t);if(st.includes('r'))h='<span style="color:#c00000">'+h+'</span>';if(st.includes('b'))h='<b>'+h+'</b>';if(st.includes('i'))h='<i>'+h+'</i>';return h};
+  const run=([t,st])=>{let h=esc(t);if(st.includes('r'))h='<span style="color:#c00000">'+h+'</span>';if(st.includes('u'))h='<span style="color:#0b63c5">'+h+'</span>';if(st.includes('b'))h='<b>'+h+'</b>';if(st.includes('i'))h='<i>'+h+'</i>';return h};
   const lines=ls=>ls.map(l=>l.map(run).join('')).join('<br>');
   const body=reportModel().map(b=>{
     if(b.t==='title')return `<h1>${esc(b.text)}</h1>`;
@@ -1173,14 +1210,14 @@ function reportHTML(){
   </style></head><body onload="setTimeout(()=>print(),500)"><img class="bg" src="${abs('assets/letterhead.jpg')}" alt="">
   <table class="page"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td>${body}</td></tr></tbody></table></body></html>`;
 }
-function printReport(){const w=window.open('','_blank');if(!w){toast('Trình duyệt chặn cửa sổ mới, hãy cho phép pop-up');return}w.document.write(reportHTML());w.document.close()}
+function printReport(){if(!canExport())return;const w=window.open('','_blank');if(!w){toast('Trình duyệt chặn cửa sổ mới, hãy cho phép pop-up');return}w.document.write(reportHTML());w.document.close()}
 
 /* ---- File Word: dùng chính file layout.docx (assets/report-template.docx) làm khung ---- */
 const NAVY='23326B',BEIGE='F4EEE4',TW=9746;
 const xe=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const wRun=(t,st='',o={})=>`<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>${st.includes('b')?'<w:b/>':''}${st.includes('i')?'<w:i/>':''}${o.color?`<w:color w:val="${o.color}"/>`:''}<w:sz w:val="${o.sz||23}"/><w:szCs w:val="${o.sz||23}"/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
 const wP=(runs,o={})=>`<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:''}<w:spacing w:before="${o.before||0}" w:after="${o.after??30}" w:line="259" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="${o.jc||'left'}"/></w:pPr>${runs}</w:p>`;
-const wLine=(l,o={})=>wP(l.map(([t,st])=>wRun(t,st,st.includes('r')?{...o,color:'C00000'}:o)).join(''),o);
+const wLine=(l,o={})=>wP(l.map(([t,st])=>wRun(t,st,st.includes('r')?{...o,color:'C00000'}:st.includes('u')?{...o,color:'0B63C5'}:o)).join(''),o);
 const wCell=(w,inner,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:''}${o.nob?'<w:tcBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/></w:tcBorders>':''}</w:tcPr>${inner||wP('')}</w:tc>`;
 const wTbl=(cols,rows,o={})=>{const bd=o.nob?'nil':'single';const b=n=>`<w:${n} w:val="${bd}" w:sz="${o.bsz||4}" w:space="0" w:color="${o.bc||'8C8C8C'}"/>`;
   return `<w:tbl><w:tblPr><w:tblW w:w="${cols.reduce((a,b)=>a+b,0)}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(b).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="30" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="30" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(c=>`<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>`+wP('',{after:0})};
@@ -1199,7 +1236,7 @@ function reportDocxBody(){
     return '';
   }).join('');
 }
-async function exportDocx(){
+async function exportDocx(){if(!canExport())return;
   try{
     if(!window.JSZip)throw new Error('Chưa tải được thư viện JSZip (kiểm tra mạng)');
     const buf=await (await fetch('assets/report-template.docx')).arrayBuffer();const zip=await JSZip.loadAsync(buf);
@@ -1212,7 +1249,7 @@ async function exportDocx(){
     const el=document.createElement('a');el.href=URL.createObjectURL(blob);el.download='BAO_CAO_TRUC_NGAY_'+vnDate(curDate).replace(/\//g,'.')+'.docx';el.click();toast('Đã tạo file Word');
   }catch(e){toast('Lỗi tạo file Word: '+e.message);console.error(e)}
 }
-function copyText(){const ed=edFor(curDate),{r}=counts(curDate);const t=[];TEAM.forEach(([k,l])=>{const v=$('#t-'+k).value;if(v)t.push(`- ${l}: ${v}`)});
+function copyText(){if(!canExport())return;const ed=edFor(curDate),{r}=counts(curDate);const t=[];TEAM.forEach(([k,l])=>{const v=$('#t-'+k).value;if(v)t.push(`- ${l}: ${v}`)});
   const edv=ed.filter(p=>!HID(shiftOf(refT(p))));
   const s=`BÁO CÁO TRỰC NGÀY ${vnDate(curDate)}\n${HID('team')?'':t.join('\n')}\n\n${HID('counts')?'':`Tình hình: khám ${r.kham} | xuất/chuyển viện ${r.xuat} | nhập trại ${r.nhap} | nội trú ${r.noitru}\n\n`}`+
    edv.map((p,i)=>`${i+1}. ${p.hoTen} (${p.gioiTinh}, ${p.namSinh}) vào ${(p.gioVao||'').slice(11,16)} – ${p.lyDo}\n   CĐ: ${p.cdRa||p.cdNhap}${(p.icdRa?.length?p.icdRa:p.icdNhap||[]).length?' ['+(p.icdRa?.length?p.icdRa:p.icdNhap).join(', ')+']':''} → ${p.ketCuc||'…'}`).join('\n')+
@@ -1327,13 +1364,13 @@ async function addIcd(){const c=$('#icdNewCode').value.trim().toUpperCase(),n=$(
 
 
 /* ===================== Danh mục thuốc ===================== */
-const DRUG_COLS=[['nguyCoCao',/nguy co cao|high.?alert/],['duongDung',/duong dung|route/],['lieuMaxLan',/toi da.*lan|max.*lan/],['lieuMaxNgay',/toi da.*ngay|max.*ngay/],['nguonLieu',/^nguon/],['maThuoc',/^ma|code/],['tenThuoc',/ten thuoc|ten biet duoc|biet duoc|^ten$|ten/],['hoatChat',/hoat chat|active/],['hamLuong',/ham luong|nong do/],['dangBaoChe',/dang bao che|dang/],['donVi',/don vi|dvt/],['tonKho',/ton|so luong/]];
+const DRUG_COLS=[['nguyCoCao',/nguy co cao|high.?alert/],['khangSinh',/khang sinh|antibiotic/],['duongDung',/duong dung|route/],['lieuMaxLan',/toi da.*lan|max.*lan/],['lieuMaxNgay',/toi da.*ngay|max.*ngay/],['nguonLieu',/^nguon/],['maThuoc',/^ma|code/],['tenThuoc',/ten thuoc|ten biet duoc|biet duoc|^ten$|ten/],['hoatChat',/hoat chat|active/],['hamLuong',/ham luong|nong do/],['dangBaoChe',/dang bao che|dang/],['donVi',/don vi|dvt/],['tonKho',/ton|so luong/]];
 const drugVers=()=>[...new Set(DB.drugs.map(d=>d.ver||''))].sort().reverse();
 const activeVer=()=>drugVers()[0]??'';
 // V.21: danh mục CỘNG DỒN – gộp mọi lần import: thuốc trùng mã (hoặc trùng tên + hàm lượng) lấy bản mới nhất,
 // thuốc không có trong file mới vẫn giữ; trường khoa nhập tay (liều tối đa, nguồn, nguy cơ cao, đường dùng) để trống ở bản mới thì lấy bản cũ
-const DRUG_KEEP=['lieuMaxLan','lieuMaxNgay','nguonLieu','nguyCoCao','duongDung'];
-const DRUG_DATA=['maThuoc','tenThuoc','hoatChat','hamLuong','dangBaoChe','donVi','duongDung','tonKho','nguyCoCao','lieuMaxLan','lieuMaxNgay','nguonLieu'];
+const DRUG_KEEP=['lieuMaxLan','lieuMaxNgay','nguonLieu','nguyCoCao','duongDung','khangSinh'];
+const DRUG_DATA=['maThuoc','tenThuoc','hoatChat','hamLuong','dangBaoChe','donVi','duongDung','tonKho','nguyCoCao','khangSinh','lieuMaxLan','lieuMaxNgay','nguonLieu'];
 let DRUG_REV=0,_dmCache=null;
 function mergeDrugs(rows){const out=[],byCode=new Map(),byLab=new Map();
   [...rows].sort((a,b)=>String(a.ver||'').localeCompare(String(b.ver||''))||String(a.importedVN||'').localeCompare(String(b.importedVN||''))).forEach(d=>{
@@ -1346,7 +1383,7 @@ const findInList=(list,o)=>{const c=String(o.maThuoc||'').trim().toUpperCase(),l
 let drugView=null; // null = danh mục cộng dồn (đang dùng); hoặc 1 lần import
 const verLabel=v=>v?vnDT2(v.slice(3).replace(' ','T')):'Bản đầu (trước V.7)';
 function exportDrugVer(){const v=drugView,l=v==null?activeDrugs():DB.drugs.filter(d=>(d.ver||'')===v);if(!l.length){toast('Chưa có danh mục');return}
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(l.map(d=>({'Mã thuốc':d.maThuoc||'','Tên thuốc':d.tenThuoc||'','Hoạt chất':d.hoatChat||'','Hàm lượng':d.hamLuong||'','Dạng bào chế':d.dangBaoChe||'','Đơn vị':d.donVi||'','Đường dùng':d.duongDung||'','Tồn kho':d.tonKho||'','Nguy cơ cao (Có/Không)':d.nguyCoCao||'','Liều tối đa/lần (mg)':d.lieuMaxLan||'','Liều tối đa/ngày (mg)':d.lieuMaxNgay||'','Nguồn liều':d.nguonLieu||''}))),'DanhMucThuoc');
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(l.map(d=>({'Mã thuốc':d.maThuoc||'','Tên thuốc':d.tenThuoc||'','Hoạt chất':d.hoatChat||'','Hàm lượng':d.hamLuong||'','Dạng bào chế':d.dangBaoChe||'','Đơn vị':d.donVi||'','Đường dùng':d.duongDung||'','Tồn kho':d.tonKho||'','Nguy cơ cao (Có/Không)':d.nguyCoCao||'','Kháng sinh (Có/Không)':d.khangSinh||'','Liều tối đa/lần (mg)':d.lieuMaxLan||'','Liều tối đa/ngày (mg)':d.lieuMaxNgay||'','Nguồn liều':d.nguonLieu||''}))),'DanhMucThuoc');
   XLSX.writeFile(wb,'Danh_muc_thuoc_'+(v==null?'cong_don_'+todayHCM():v?v.slice(3,13):'ban_dau')+'.xlsx')}
 function drugRows(wb){let best=[];wb.SheetNames.forEach(sn=>{const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false});
     const hi=aoa.slice(0,30).findIndex(r=>r.some(c=>/^(ten|ten thuoc|ten biet duoc|biet duoc|ten thanh pham|ten hang|ten thuoc\/ham luong)$|ten thuoc/.test(norm(c))));if(hi<0)return;
@@ -1374,14 +1411,14 @@ $('#drugFile').onchange=e=>{const f=e.target.files[0];if(!f)return;$('#drugMsg')
 let DRUG_PENDING=null;
 async function applyDrugImport(){const P=DRUG_PENDING;if(!P)return;DRUG_PENDING=null;const list=P.list.map(o=>{const x={...o};delete x._diff;delete x._old;return x});
   await save('Drugs',list);DRUG_REV++;drugView=null;renderDrugs();$('#drugMsg').innerHTML=`<span class="tag ok">Đã cộng dồn</span> ${list.length} thuốc mới/thay đổi từ file ${esc(P.file)}. Danh mục hiện có <b>${activeDrugs().length}</b> thuốc.`;toast('Đã cập nhật danh mục thuốc')}
-function downloadDrugTemplate(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{'Mã thuốc':'T001','Tên thuốc':'Paracetamol','Hoạt chất':'Paracetamol','Hàm lượng':'500mg','Dạng bào chế':'Viên nén','Đơn vị':'Viên','Đường dùng':'Uống','Tồn kho':200,'Nguy cơ cao (Có/Không)':'','Liều tối đa/lần (mg)':'','Liều tối đa/ngày (mg)':'','Nguồn liều':'Dược thư QG 2022, trang ...'}]),'DanhMucThuoc');XLSX.writeFile(wb,'Mau_danh_muc_thuoc.xlsx')}
+function downloadDrugTemplate(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{'Mã thuốc':'T001','Tên thuốc':'Paracetamol','Hoạt chất':'Paracetamol','Hàm lượng':'500mg','Dạng bào chế':'Viên nén','Đơn vị':'Viên','Đường dùng':'Uống','Tồn kho':200,'Nguy cơ cao (Có/Không)':'','Kháng sinh (Có/Không)':'','Liều tối đa/lần (mg)':'','Liều tối đa/ngày (mg)':'','Nguồn liều':'Dược thư QG 2022, trang ...'}]),'DanhMucThuoc');XLSX.writeFile(wb,'Mau_danh_muc_thuoc.xlsx')}
 function renderDrugs(){const vs=drugVers();if(drugView!=null&&!vs.includes(drugView))drugView=null;const vv=drugView;const all=activeDrugs();
   $('#drugVer').innerHTML=`<option value="*"${vv==null?' selected':''}>Cộng dồn – tất cả thuốc · ${all.length} thuốc (đang dùng để kê toa)</option>`+vs.map(v=>{const l=DB.drugs.filter(d=>(d.ver||'')===v);return `<option value="${esc(v)}"${v===vv?' selected':''}>Lần import ${esc(verLabel(v)+(l[0]?.file?' · '+l[0].file:'')+' · '+l.length+' thuốc mới/thay đổi')}</option>`}).join('');
   $('#drugVerTag').className='tag '+(vv==null?'ok':'warn');$('#drugVerTag').textContent=vv==null?'Đang dùng để kê toa':'Chỉ xem thuốc của lần import này';
   const q=norm($('#drugSearch').value);const l=(vv==null?all:DB.drugs.filter(d=>(d.ver||'')===vv)).filter(d=>!q||norm(Object.values(d).join(' ')).includes(q)).slice(0,300);
-  $('#drugTbl').innerHTML='<tr><th>Mã</th><th>Tên thuốc</th><th>Hoạt chất</th><th>Hàm lượng</th><th>Dạng</th><th>Đơn vị</th><th>Đường dùng</th><th class="n">Tồn kho</th><th>Nguy cơ cao</th><th>Tối đa/lần (mg)</th><th>Tối đa/ngày (mg)</th><th>Nguồn liều</th></tr>'+(l.map(d=>`<tr><td>${esc(d.maThuoc||'')}</td><td><b>${esc(d.tenThuoc)}</b>${isHighAlert(drugLabel(d))?' <span class="tag warn">★ nguy cơ cao</span>':''}</td><td>${esc(d.hoatChat||'')}</td><td>${esc(d.hamLuong||'')}</td><td>${esc(d.dangBaoChe||'')}</td><td>${esc(d.donVi||'')}</td><td><input class="dose" list="dlRoute" data-id="${esc(d.id)}" data-k="duongDung" value="${esc(d.duongDung?routeVN(d.duongDung):'')}" placeholder="${esc(drugRoute({...d,duongDung:''})||'chọn…')}" style="width:150px"></td><td class="n">${esc(d.tonKho||'')}</td><td><select class="dose" data-id="${esc(d.id)}" data-k="nguyCoCao" style="width:auto">${[['','Tự động'],['Có','Có'],['Không','Không']].map(([v,t])=>`<option value="${v}"${(HA_YES(d.nguyCoCao)&&v==='Có')||(HA_NO(d.nguyCoCao)&&v==='Không')||(!d.nguyCoCao&&!v)?' selected':''}>${t}</option>`).join('')}</select></td>`+
-    ['lieuMaxLan','lieuMaxNgay','nguonLieu'].map(k=>`<td><input class="dose" data-id="${esc(d.id)}" data-k="${k}" value="${esc(d[k]||'')}" ${k==='nguonLieu'?'placeholder="Dược thư QG, trang…"':'type="number" style="width:90px"'}></td>`).join('')+'</tr>').join('')||'<tr><td colspan="12" class="note">Chưa có danh mục. Import file Excel ở trên.</td></tr>');
-  $('#drugTbl').querySelectorAll('.dose').forEach(i=>i.onchange=async()=>{const d=DB.drugs.find(x=>x.id===i.dataset.id);if(!d)return;d[i.dataset.k]=i.dataset.k==='duongDung'?routeVN(i.value):i.value.trim();DRUG_REV++;await save('Drugs',d);if(i.dataset.k==='nguyCoCao')renderDrugs();toast('Đã lưu '+d.tenThuoc)});
+  $('#drugTbl').innerHTML='<tr><th>Mã</th><th>Tên thuốc</th><th>Hoạt chất</th><th>Hàm lượng</th><th>Dạng</th><th>Đơn vị</th><th>Đường dùng</th><th class="n">Tồn kho</th><th>Nguy cơ cao</th><th>Kháng sinh</th><th>Tối đa/lần (mg)</th><th>Tối đa/ngày (mg)</th><th>Nguồn liều</th></tr>'+(l.map(d=>`<tr><td>${esc(d.maThuoc||'')}</td><td><b>${esc(d.tenThuoc)}</b>${isHighAlert(drugLabel(d))?' <span class="tag warn">★ nguy cơ cao</span>':''}${isAntibiotic(drugLabel(d))?' <span class="tag" style="color:#0b63c5;border-color:#0b63c5">● kháng sinh</span>':''}</td><td>${esc(d.hoatChat||'')}</td><td>${esc(d.hamLuong||'')}</td><td>${esc(d.dangBaoChe||'')}</td><td>${esc(d.donVi||'')}</td><td><input class="dose" list="dlRoute" data-id="${esc(d.id)}" data-k="duongDung" value="${esc(d.duongDung?routeVN(d.duongDung):'')}" placeholder="${esc(drugRoute({...d,duongDung:''})||'chọn…')}" style="width:150px"></td><td class="n">${esc(d.tonKho||'')}</td><td><select class="dose" data-id="${esc(d.id)}" data-k="nguyCoCao" style="width:auto">${[['','Tự động'],['Có','Có'],['Không','Không']].map(([v,t])=>`<option value="${v}"${(HA_YES(d.nguyCoCao)&&v==='Có')||(HA_NO(d.nguyCoCao)&&v==='Không')||(!d.nguyCoCao&&!v)?' selected':''}>${t}</option>`).join('')}</select></td><td><select class="dose" data-id="${esc(d.id)}" data-k="khangSinh" style="width:auto">${[['','Tự động'],['Có','Có'],['Không','Không']].map(([v,t])=>`<option value="${v}"${(HA_YES(d.khangSinh)&&v==='Có')||(HA_NO(d.khangSinh)&&v==='Không')||(!d.khangSinh&&!v)?' selected':''}>${t}</option>`).join('')}</select></td>`+
+    ['lieuMaxLan','lieuMaxNgay','nguonLieu'].map(k=>`<td><input class="dose" data-id="${esc(d.id)}" data-k="${k}" value="${esc(d[k]||'')}" ${k==='nguonLieu'?'placeholder="Dược thư QG, trang…"':'type="number" style="width:90px"'}></td>`).join('')+'</tr>').join('')||'<tr><td colspan="13" class="note">Chưa có danh mục. Import file Excel ở trên.</td></tr>');
+  $('#drugTbl').querySelectorAll('.dose').forEach(i=>i.onchange=async()=>{const d=DB.drugs.find(x=>x.id===i.dataset.id);if(!d)return;d[i.dataset.k]=i.dataset.k==='duongDung'?routeVN(i.value):i.value.trim();DRUG_REV++;await save('Drugs',d);if(i.dataset.k==='nguyCoCao'||i.dataset.k==='khangSinh')renderDrugs();toast('Đã lưu '+d.tenThuoc)});
   $('#dlUnit').innerHTML=[...new Set(activeDrugs().map(d=>String(d.donVi||'').trim()).filter(Boolean))].sort().map(u=>`<option value="${esc(u)}">`).join('');
   if(!$('#dlRoute').children.length)$('#dlRoute').innerHTML=ROUTES.map(r=>`<option>${r}</option>`).join('');
   $('#dlDrug').innerHTML=activeDrugs().map(d=>`<option value="${esc(drugLabel(d))}">${esc([d.hoatChat,d.dangBaoChe].filter(Boolean).join(' · '))}</option>`).join('')}
@@ -1406,8 +1443,9 @@ function clearLocal(){if(confirm('Xoá toàn bộ dữ liệu lưu trên trình 
 
 
 /* ===================== Phiên bản & đồng hồ ===================== */
-const APP_VERSION='V.21';
+const APP_VERSION='V.22';
 const CHANGELOG=[
+ ['V.22','19/12/2026','Cảnh báo liều chỉ hiện khi nhập thuốc; liều vượt tối đa thì không lưu được; báo cáo không in cảnh báo liều/ngoài danh mục. Kháng sinh hiện màu xanh biển (web, PDF, Word); danh mục thêm cột Kháng sinh (Tự động/Có/Không). Báo cáo đã "Hoàn tất & lưu" bị khoá: tên người trực, ghi chú, chữ ký, số liệu không sửa được; muốn sửa phải mở khoá + ghi lý do, mọi thay đổi được ghi lịch sử và in kèm cuối báo cáo; chỉ in/xuất được bản đã chốt.'],
  ['V.21','14/12/2026','Danh mục thuốc cộng dồn: mỗi lần import xem trước số thuốc mới / thay đổi / giữ nguyên rồi bấm Áp dụng; thuốc trùng mã (hoặc tên + hàm lượng) cập nhật theo file mới, thuốc mới thêm vào, thuốc không có trong file vẫn giữ; liều tối đa, nguồn, nguy cơ cao, đường dùng đã nhập được giữ. Kê toa dùng toàn bộ thuốc của mọi lần import; vẫn xem/tải riêng từng lần import.'],
  ['V.20','14/12/2026','Toa thuốc + xử trí ban đầu: chọn thuốc là tự hiện Đơn vị và Đường dùng theo Danh mục thuốc; Đơn vị chọn từ danh sách đơn vị trong danh mục. Đường dùng thống nhất tiếng Việt (Uống, Tiêm tĩnh mạch, Tiêm bắp…), hồ sơ cũ ghi PO/IV/TMC… tự đổi sang tiếng Việt khi in. Danh mục thuốc thêm cột Đường dùng (sửa được, file mẫu/xuất Excel có cột này).'],
  ['V.19','13/12/2026','Toa ra viện theo mẫu: Tên thuốc – hàm lượng, Đơn vị, Đường dùng, Sáng/Trưa/Chiều/Tối, Số ngày, SL tự tính; bản in "TÊN x 02 Viên. Uống. Sáng 1 Viên, Tối 1 Viên." + BS ký cuối toa. Kết cục Chuyển khoa: chọn khoa (Nội TH, Ngoại TH, PT-GMHS, CTCH) hoặc tự gõ; Chuyển viện: chọn nơi đã chuyển hoặc tự gõ. Ô số: xuất viện/chuyển viện = Ra viện + Xin về + Chuyển viện; "Tổng số bệnh nhân nhập viện" = Chuyển khoa + Nhập nội trú. Chuyển khoa/nhập nội trú tự tạo BN nội trú và mở form nhắc bác sĩ hoàn thành. 4 ô số: có số xanh đậm, 0 xanh nhạt, trên 10 cam nhấp nháy.'],

@@ -2,6 +2,7 @@
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| V.22 | 19/12/2026 | Cảnh báo liều chỉ hiện khi nhập, vượt liều tối đa thì không lưu được; báo cáo không in cảnh báo liều / ngoài danh mục. Kháng sinh màu xanh biển (cột Kháng sinh trong danh mục). Báo cáo đã "Hoàn tất & lưu" bị khoá; sửa phải mở khoá + ghi lý do, thay đổi được ghi lịch sử và in cuối báo cáo; chỉ in/xuất bản đã chốt. |
 | V.21 | 14/12/2026 | Danh mục thuốc cộng dồn: import xem trước (mới / thay đổi / giữ nguyên) rồi Áp dụng; thuốc cũ không có trong file vẫn giữ; trường khoa nhập tay được giữ; kê toa dùng toàn bộ thuốc của mọi lần import. |
 | V.20 | 14/12/2026 | Chọn thuốc là tự hiện Đơn vị + Đường dùng theo Danh mục thuốc; Đơn vị chọn từ danh sách đơn vị trong danh mục; Đường dùng thống nhất tiếng Việt (hồ sơ cũ PO/IV… tự đổi khi in); Danh mục thuốc thêm cột Đường dùng. |
 | V.19 | 13/12/2026 | Toa ra viện theo mẫu (Sáng/Trưa/Chiều/Tối, SL tự tính, BS ký cuối toa); Chuyển khoa chọn khoa / Chuyển viện chọn nơi (có tự gõ); ô xuất viện = Ra viện + Xin về + Chuyển viện; "Tổng số bệnh nhân nhập viện" = Chuyển khoa + Nhập nội trú; chuyển khoa tự tạo BN nội trú + nhắc hoàn thành; 4 ô số đổi màu (0 nhạt, có số đậm, >10 cam nhấp nháy). |
