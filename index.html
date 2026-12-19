@@ -934,7 +934,12 @@ const HA_YES=v=>/^(co|x|yes|y|1|true|nguy co cao)$/.test(deacc(v).trim()),HA_NO=
 const ABX_RE=/amoxicil|augmentin|klamentin|curam|ampicil|unasyn|penicil|oxacil|cloxacil|piperacil|tazocin|tazobactam|sulbactam|cef[a-z]*|ceph|zinnat|rocephin|imipenem|meropenem|ertapenem|carbapenem|aztreonam|vancomycin|teicoplanin|linezolid|azithromycin|zithromax|clarithromycin|erythromycin|roxithromycin|spiramycin|rovamycin|doxycyclin|tetracyclin|minocyclin|tigecyclin|gentamicin|amikacin|tobramycin|neomycin|ciprofloxacin|levofloxacin|moxifloxacin|ofloxacin|norfloxacin|metronidazol|tinidazol|secnidazol|clindamycin|lincomycin|cotrimoxazol|co-trimoxazol|sulfamethoxazol|trimethoprim|bactrim|nitrofurantoin|fosfomycin|colistin|polymyxin|chloramphenicol|rifampicin|fusidic|mupirocin/;
 function isAntibiotic(ten){const d=findDrug(ten);if(d&&HA_YES(d.khangSinh))return true;if(d&&HA_NO(d.khangSinh))return false;return ABX_RE.test(deacc((ten||'')+' '+(d?.hoatChat||'')+' '+(d?.tenThuoc||'')))}
 const rxStyle=ten=>(isHighAlert(ten)?'b':'')+(isAntibiotic(ten)?'u':'');
-function isHighAlert(ten){const d=findDrug(ten);if(d&&HA_YES(d.nguyCoCao))return true;if(d&&HA_NO(d.nguyCoCao))return false;return HA_RE.test(deacc((ten||'')+' '+(d?.hoatChat||'')+' '+(d?.tenThuoc||'')))}
+// V.29: dịch truyền đẳng trương/cân bằng (Ringer lactat, NaCl 0,9%, Glucose 5%, dịch điện giải phối hợp) KHÔNG phải nguy cơ cao.
+// Lỗi cũ: hoạt chất của Ringer lactat có "kali clorid" (lượng nhỏ) nên bị nhận nhầm. Nay hoạt chất nhiều thành phần không dùng để dò nhóm ISMP.
+const ISO_RE=/ringer|lactat|hartmann|plasma.?lyte|isofundin|sterofundin|(natri clorid|nacl)\s*0[.,]9|(glucose|dextrose)\s*(5|10)\s*%/;
+function isHighAlert(ten){const d=findDrug(ten);if(d&&HA_YES(d.nguyCoCao))return true;if(d&&HA_NO(d.nguyCoCao))return false;
+  const name=deacc((ten||'')+' '+(d?.tenThuoc||''));if(ISO_RE.test(name))return false;if(HA_RE.test(name))return true;
+  const hc=deacc(d?.hoatChat||'');return !!hc&&!/[,;+]| va /.test(hc)&&!ISO_RE.test(hc)&&HA_RE.test(hc)}
 function unitsPerDose(lieu,d){const s=String(lieu||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim();
   const m=s.match(/^(\d+(?:[.,]\d+)?)(?:\s*\/\s*(\d+))?\s*(mg|g|mcg|ug|vien|v|ong|lo|goi|chai|tui|nhat|mieng|ml)?\b/);if(!m)return null;
   let x=num(m[1]);if(m[2])x=x/num(m[2]);const u=m[3]||'';if(u==='ml')return null;
@@ -1494,8 +1499,9 @@ function clearLocal(){if(confirm('Xoá toàn bộ dữ liệu lưu trên trình 
 
 
 /* ===================== Phiên bản & đồng hồ ===================== */
-const APP_VERSION='V.28';
+const APP_VERSION='V.29';
 const CHANGELOG=[
+ ['V.29','20/12/2026','Sửa nhận nhầm thuốc nguy cơ cao: dịch truyền đẳng trương/cân bằng (Ringer lactat, NaCl 0,9%, Glucose 5–10%) không còn bị in đậm; hoạt chất nhiều thành phần (vd Ringer có kali clorid lượng nhỏ) không dùng để dò nhóm ISMP. KCl đậm đặc, NaCl ≥3%, Glucose ≥20% vẫn là nguy cơ cao.'],
  ['V.28','19/12/2026','Toa thuốc (in/Word): cách dùng (đường dùng, Sáng/Trưa/Chiều/Tối, ghi chú) xuống dòng riêng dưới tên thuốc, chữ nhỏ hơn 1 cỡ, thụt vào 1cm. BN nội trú: thêm ô BS điều trị chính (bắt buộc, gợi ý tên), in cạnh giờ vào viện.'],
  ['V.27','19/12/2026','Form BN nội trú: sửa lỗi ô Mã BN đè lên ô giờ vào viện; thứ tự và dấu * giống BN cấp cứu (Họ tên → Mã BN/PID → Giới tính → Năm sinh → Quốc tịch; Mã BN/PID bắt buộc). Ô ngày giờ tự xuống dòng khi màn hình hẹp, không bị chèn; Ngày ra dạng dd/mm/yyyy.'],
  ['V.26','19/12/2026','Bỏ tên BS cuối toa (tên BS Cấp cứu chỉ hiện cạnh Giờ vào viện). Xử trí ban đầu in "Tên thuốc hàm lượng x 01 Đơn vị (Đường dùng)", không lặp hàm lượng, áp dụng cả hồ sơ cũ; toa thiếu đơn vị tự lấy theo danh mục.'],

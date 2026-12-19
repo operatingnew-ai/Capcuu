@@ -2,6 +2,7 @@
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| V.29 | 20/12/2026 | Sửa nhận diện thuốc nguy cơ cao: dịch truyền đẳng trương (Ringer Lactat, NaCl 0,9%, Glucose 5–10%) không còn bị tô đậm; hoạt chất nhiều thành phần không bị quét theo luật KCl. KCl đậm đặc, NaCl ≥3%, Glucose ≥20%, Morphin… vẫn là nguy cơ cao. |
 | V.28 | 19/12/2026 | Toa thuốc (in/Word): cách dùng xuống dòng riêng dưới tên thuốc, chữ nhỏ hơn 1 cỡ, thụt vào 1cm. BN nội trú: thêm ô BS điều trị chính (bắt buộc, có gợi ý tên), in cạnh giờ vào viện. |
 | V.27 | 19/12/2026 | Form BN nội trú: sửa lỗi ô Mã BN đè ô giờ vào viện; thứ tự + dấu * giống BN cấp cứu (Mã BN/PID bắt buộc); Ngày ra dạng dd/mm/yyyy; ô ngày giờ tự xuống dòng khi màn hình hẹp. |
 | V.26 | 19/12/2026 | Bỏ tên BS cuối toa (chỉ còn cạnh Giờ vào viện). Xử trí ban đầu in "Tên thuốc hàm lượng x 01 Đơn vị (Đường dùng)", không lặp hàm lượng, áp dụng cả hồ sơ cũ; toa thiếu đơn vị tự lấy theo danh mục. |
