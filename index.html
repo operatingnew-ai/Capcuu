@@ -362,12 +362,12 @@ tr.x:hover td{background:var(--hl)}tr.x.on td{background:#fbefd9;font-weight:600
 <div class="db">
 <fieldset><legend>Hành chính</legend>
   <div class="row"><div style="grid-column:span 2"><label class="req">Họ tên</label><input name="hoTen" style="text-transform:uppercase"></div>
+  <div><label class="req">Mã BN / PID</label><input name="maBN"></div>
   <div><label class="req">Giới tính</label><select name="gioiTinh"><option></option><option>Nam</option><option>Nữ</option></select></div>
   <div><label class="req">Năm sinh</label><input name="namSinh" type="number" min="1900" max="2100"></div>
   <div><label class="req">Quốc tịch</label><input name="quocTich" list="dlNat" value="Việt Nam"></div></div>
   <div class="row"><div><label class="req">Giờ vào viện</label><input name="gioVao" type="datetime-local"></div>
-  <div><label>BS trực Cấp cứu tiếp nhận</label><input name="bsCC" list="dlStaff"></div>
-  <div><label>Mã BN / số hồ sơ</label><input name="maBN"></div></div>
+  <div style="grid-column:span 2"><label class="req">BS trực Cấp cứu tiếp nhận</label><input name="bsCC" list="dlStaff"></div></div>
   <div><label class="req">Lí do vào viện</label><input name="lyDo"></div>
 </fieldset>
 <fieldset><legend>Sinh hiệu</legend>
@@ -461,8 +461,8 @@ const TEAM=[
  ['xetNghiem','Xét nghiệm',['xet nghiem']],
  ['cdha','CĐHA',['cdha','chan doan hinh anh']]
 ];
-const REQ_ED=['hoTen','gioiTinh','namSinh','quocTich','gioVao','lyDo','lamSang','hoiChan','cdNhap','ketCuc'];
-const REQ_LBL={hoTen:'Họ tên',gioiTinh:'Giới',namSinh:'Năm sinh',quocTich:'Quốc tịch',gioVao:'Giờ vào',lyDo:'Lí do',lamSang:'Lâm sàng',hoiChan:'Hội chẩn',cdNhap:'CĐ nhập viện',ketCuc:'Kết cục'};
+const REQ_ED=['hoTen','maBN','bsCC','gioiTinh','namSinh','quocTich','gioVao','lyDo','lamSang','hoiChan','cdNhap','ketCuc'];
+const REQ_LBL={hoTen:'Họ tên',maBN:'Mã BN/PID',bsCC:'BS tiếp nhận',gioiTinh:'Giới',namSinh:'Năm sinh',quocTich:'Quốc tịch',gioVao:'Giờ vào',lyDo:'Lí do',lamSang:'Lâm sàng',hoiChan:'Hội chẩn',cdNhap:'CĐ nhập viện',ketCuc:'Kết cục'};
 
 /* ===================== Tiện ích ===================== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1184,7 +1184,7 @@ function reportModel(){
       ...X('x_toa',(p.toa||[]).length||has(p.toaText)?[L('• Xử trí / toa thuốc:'),...(p.toa||[]).map((x,i)=>L('    '+(i+1)+'. ',[rxText(x,'toa'),rxStyle(x.ten)])),...(has(p.toaText)?[L('    '+p.toaText)]:[]),...((p.toa||[]).length&&has(p.bsCC)?[L('                                        ',['BS. '+String(p.bsCC).toUpperCase(),'b'])]:[])]:[]),
       ...X('x_tk',p.taiKham==='Không hẹn'?[L('• Tái khám: Không hẹn')]:p.taiKham==='Đã hẹn'?[L('• Tái khám: Đã hẹn'+(p.ngayTaiKham?' ngày '+vnDate(p.ngayTaiKham):''))]:[]),
       ...X('x_dd',has(p.danDo)?[L('• Dặn dò: '+p.danDo)]:[])];
-    kv([['Họ tên, giới tính, năm sinh, quốc tịch *',hanhChanh(p)],['Giờ vào viện *',[L(vnDT(p.gioVao))]],['Lí do vào viện *',txtLines(p.lyDo)],
+    kv([['Họ tên, giới tính, năm sinh, quốc tịch *',hanhChanh(p)],['Giờ vào viện *',[L(vnDT(p.gioVao),has(p.bsCC)?[' · Tiếp nhận điều trị: ','']:['',''],has(p.bsCC)?[p.bsCC,'b']:['',''])]],['Lí do vào viện *',txtLines(p.lyDo)],
       ['Sinh hiệu',vitalLines(p,{hw:true}),'f_vital'],
       ['Lâm sàng *',[L(['Tóm tắt quá trình bệnh lý và diễn biến lâm sàng:','i']),...txtLines(p.lamSang),...(p.khamLS?[L(['Khám lâm sàng: ','b'],p.khamLS)]:[])],'f_ls'],
       ['Xử trí ban đầu',[...(p.bd||[]).map((x,i)=>L([(i+1)+'. '+rxText(x,'bd'),rxStyle(x.ten)])),...opt(p.xuTriBD)],'f_bd'],['Cận lâm sàng: Xét nghiệm máu, XQ, …',opt(p.cls),'f_cls'],['Hội chẩn on-call *',hc(p),'f_hc'],
@@ -1478,8 +1478,9 @@ function clearLocal(){if(confirm('Xoá toàn bộ dữ liệu lưu trên trình 
 
 
 /* ===================== Phiên bản & đồng hồ ===================== */
-const APP_VERSION='V.24';
+const APP_VERSION='V.25';
 const CHANGELOG=[
+ ['V.25','19/12/2026','Hành chính BN cấp cứu: Họ tên → Mã BN/PID → Giới tính → Năm sinh → Quốc tịch; Giờ vào viện → BS trực Cấp cứu tiếp nhận; tất cả bắt buộc (*). Bản in: dòng Giờ vào viện ghi kèm "· Tiếp nhận điều trị: Bs. … (BS Cấp cứu)".'],
  ['V.24','19/12/2026','Liều tối đa trong Danh mục thuốc bắt buộc ghi kèm đơn vị (1g, 1000mg, 500mcg); bỏ tự đoán gam; ô thiếu đơn vị báo lỗi khi import/sửa và không dùng để kiểm tra. Nút lưu báo cáo luôn hiện: chưa lưu → "Hoàn tất & lưu"; đã lưu → "Chỉnh sửa báo cáo (ghi lý do)". Được sửa đến 07h30 ngày thứ 2 sau ngày báo cáo (24 giờ sau khi hết ca trực), sau đó khoá vĩnh viễn.'],
  ['V.23','19/12/2026','Xử trí ban đầu: cột Tên thuốc, Hàm lượng, Đơn vị, Số lượng (+ Đường dùng, Giờ/ghi chú); hàm lượng, đơn vị, đường dùng tự điền theo danh mục; tên thuốc không lặp hàm lượng. Liều tối đa trong danh mục hiểu cả "1g", "1000mg"; số trơn quá nhỏ (vd 1 với thuốc 1g) tự hiểu là gam. Ngày giờ nhập dạng dd/mm/yyyy + HH:MM 24h; giờ ra viện phải sau giờ vào viện, sai thì không lưu. Ô BS Cấp cứu tiếp nhận nằm ngay cạnh Giờ vào viện.'],
  ['V.22','19/12/2026','Cảnh báo liều chỉ hiện khi nhập thuốc; liều vượt tối đa thì không lưu được; báo cáo không in cảnh báo liều/ngoài danh mục. Kháng sinh hiện màu xanh biển (web, PDF, Word); danh mục thêm cột Kháng sinh (Tự động/Có/Không). Báo cáo đã "Hoàn tất & lưu" bị khoá: tên người trực, ghi chú, chữ ký, số liệu không sửa được; muốn sửa phải mở khoá + ghi lý do, mọi thay đổi được ghi lịch sử và in kèm cuối báo cáo; chỉ in/xuất được bản đã chốt.'],

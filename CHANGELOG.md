@@ -2,6 +2,7 @@
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| V.25 | 19/12/2026 | Hành chính BN cấp cứu: Họ tên → Mã BN/PID → Giới tính → Năm sinh → Quốc tịch; Giờ vào viện → BS trực Cấp cứu tiếp nhận; tất cả bắt buộc (*). Bản in: "Giờ vào viện: 07h22, ngày … · Tiếp nhận điều trị: Bs. … (BS Cấp cứu)". |
 | V.24 | 19/12/2026 | Liều tối đa bắt buộc ghi kèm đơn vị (1g, 1000mg), bỏ tự đoán gam, thiếu đơn vị báo lỗi khi import/sửa. Nút lưu báo cáo luôn hiện ("Chỉnh sửa báo cáo (ghi lý do)" sau khi đã lưu); được sửa đến 07h30 ngày thứ 2 sau ngày báo cáo, sau đó khoá vĩnh viễn. |
 | V.23 | 19/12/2026 | Xử trí ban đầu: Tên thuốc, Hàm lượng, Đơn vị, Số lượng (+ Đường dùng, Giờ/ghi chú) tự điền theo danh mục; tên không lặp hàm lượng; liều tối đa hiểu "1g"/"1000mg", số trơn quá nhỏ hiểu là gam. Ngày giờ dd/mm/yyyy + HH:MM 24h; giờ ra phải sau giờ vào. BS Cấp cứu tiếp nhận cạnh Giờ vào viện. |
 | V.22 | 19/12/2026 | Cảnh báo liều chỉ hiện khi nhập, vượt liều tối đa thì không lưu được; báo cáo không in cảnh báo liều / ngoài danh mục. Kháng sinh màu xanh biển (cột Kháng sinh trong danh mục). Báo cáo đã "Hoàn tất & lưu" bị khoá; sửa phải mở khoá + ghi lý do, thay đổi được ghi lịch sử và in cuối báo cáo; chỉ in/xuất bản đã chốt. |
