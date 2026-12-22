@@ -54,6 +54,7 @@ input.ab{color:#0b63c5;font-weight:600}.rxw.abx{color:#0b63c5}
 input.ro,textarea.ro{background:#f1f3f8;color:#333;cursor:not-allowed}
 .audit{border:1px solid #e2a54a;background:#fffaf0;border-radius:8px;padding:8px 12px;font-size:13px;margin:6px 0}
 .dt24{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0}.dt24 .dd{width:118px;flex:0 0 118px}.dt24 .tt{width:96px;flex:0 0 96px}
+.hist{background:#f6f8fc}.hist .hday{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:6px 0;font-size:14px}.cvmiss{color:#b07a1a;font-style:italic}#cvTbl td,#cvTbl th{vertical-align:top;font-size:12.5px}
 .kcchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chipbtn{border:1px solid var(--line);background:var(--card);color:var(--navy);border-radius:16px;padding:4px 10px;font-size:13px;cursor:pointer}
 .chipbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin:0 0 3px}
@@ -171,6 +172,7 @@ tr.x:hover td{background:var(--hl)}tr.x.on td{background:#fbefd9;font-weight:600
   <nav id="nav">
     <button data-p="report" class="on">Báo cáo trực</button>
     <button data-p="dash">Dashboard</button>
+    <button data-p="cv">NB chuyển viện</button>
     <button data-p="roster">Lịch trực</button>
     <button data-p="icd">ICD-10</button>
     <button data-p="drug">Danh mục thuốc</button>
@@ -243,7 +245,7 @@ tr.x:hover td{background:var(--hl)}tr.x.on td{background:#fbefd9;font-weight:600
     <div class="c" data-dsec="ch_shift"><h2>Theo ca</h2><div id="dShift"></div></div>
     <div class="c" data-dsec="ch_disp"><h2>Kết cục (disposition)</h2><div id="dDisp"></div></div>
     <div class="c" data-dsec="ch_ck"><h2>Hội chẩn on-call theo chuyên khoa (%)</h2><div id="dCK"></div><p class="note">Tính trên BN có hội chẩn. Bấm lát bánh hoặc dòng chú thích để lọc.</p></div>
-    <div class="c" data-dsec="ch_ckc"><h2>Nhập viện / chuyển khoa theo chuyên khoa (%)</h2><div id="dCKC"></div><p class="note">Tính trên BN nhập nội trú hoặc chuyển khoa (theo ô "Chuyển khoa / nơi chuyển").</p></div>
+    <div class="c" data-dsec="ch_ckc"><h2>Nhập viện theo chuyên khoa (%)</h2><div id="dCKC"></div><p class="note">Tính trên BN có kết cục Nhập viện (theo chuyên khoa đã chọn).</p></div>
     <div class="c" data-dsec="ch_days"><h2>Lượt BN theo ngày</h2><div id="dDays"></div></div>
     <div class="c" data-dsec="ch_hours"><h2>Lượt BN theo giờ vào</h2><div id="dHours"></div><p class="note">Dùng để bố trí nhân lực theo khung giờ cao điểm.</p></div>
     <div class="c" data-dsec="ch_icd" style="grid-column:1/-1"><h2>Top 10 mã ICD-10 (chẩn đoán ra viện, nếu trống lấy nhập viện)</h2><div id="dIcd"></div></div>
@@ -305,6 +307,13 @@ tr.x:hover td{background:var(--hl)}tr.x.on td{background:#fbefd9;font-weight:600
 </section>
 
 <!-- ============ THUỐC ============ -->
+<section id="p-cv" class="hide">
+  <h1>NB chuyển viện</h1>
+  <p class="sub">Tự lọc BN có kết cục <b>Chuyển viện</b> (cấp cứu) và BN nội trú có trạng thái <b>Chuyển viện</b>. Thông tin đã có trong hồ sơ được lấy tự động; phần chưa có bấm <b>Cập nhật</b> để nhập. Thông tin lúc chuyển khoá sau 24 giờ kể từ giờ chuyển; mỗi mục theo dõi sau chuyển khoá 24 giờ sau khi nhập.</p>
+  <div class="c"><div class="bar" style="margin-top:0"><label style="margin:0">Từ</label><input type="date" id="cvFrom" style="width:auto"><label style="margin:0">đến</label><input type="date" id="cvTo" style="width:auto"><select id="cvSrc" style="width:auto"><option value="">Cấp cứu + Nội trú</option><option value="ed">Chỉ BN cấp cứu</option><option value="inp">Chỉ BN nội trú</option></select><input id="cvQ" placeholder="Tìm tên, mã y tế, nơi chuyển..." style="width:240px"><span style="margin-left:auto"></span><button class="btn gold" onclick="printCV()">In / Xuất PDF</button></div>
+  <div id="cvSum" class="note"></div><div class="tw"><table id="cvTbl"></table></div></div>
+</section>
+
 <section id="p-drug" class="hide">
   <h1>Danh mục thuốc hiện có</h1>
   <p class="sub">Import danh mục thuốc của khoa/nhà thuốc. Khi kê toa trong báo cáo, tên thuốc sẽ được gợi ý từ danh mục này và cảnh báo nếu thuốc ngoài danh mục.</p>
@@ -398,11 +407,11 @@ tr.x:hover td{background:var(--hl)}tr.x.on td{background:#fbefd9;font-weight:600
   <div class="bar"><button type="button" class="btn sec sm" onclick="addDx()">+ Thêm chẩn đoán</button><button type="button" class="btn sec sm" onclick="copyDx()">Chép từ chẩn đoán nhập viện</button></div>
 </fieldset>
 <fieldset><legend>Xử trí</legend>
-  <div class="row"><div><label class="req">Kết cục</label><select name="ketCuc" onchange="toggleKC()"><option></option><option>Đang theo dõi</option><option>Ra viện</option><option>Xin về</option><option>Chuyển khoa</option><option>Nhập nội trú</option><option>Chuyển viện</option><option>Tử vong</option></select></div>
-  <div class="kc-ck"><label id="kcLbl">Chuyển khoa / nơi chuyển viện</label><input name="noiChuyen" list="dlNoiChuyen" autocomplete="off"><div id="kcChips" class="kcchips"></div></div>
+  <div class="row"><div><label class="req">Kết cục</label><select name="ketCuc" onchange="toggleKC()"><option></option><option>Đang theo dõi</option><option>Ra viện</option><option>Xin về</option><option>Nhập viện</option><option>Chuyển viện</option><option>Tử vong</option></select></div>
+  <div class="kc-ck"><label id="kcLbl">Chuyên khoa nhập viện / nơi chuyển viện</label><input name="noiChuyen" list="dlNoiChuyen" autocomplete="off"><div id="kcChips" class="kcchips"></div></div>
   <div><label>Ngày giờ ra viện / chuyển</label><input name="gioRa" type="datetime-local"></div></div>
   <label>Diễn biến trước ra viện – sinh hiệu</label>
-  <div class="row"><div><label>Huyết áp (mmHg)</label><input name="raHa" placeholder="120/80"></div><div><label>Mạch (l/ph)</label><input name="raMach" type="number"></div><div><label>Nhịp thở (l/ph)</label><input name="raNhipTho" type="number"></div><div><label>SpO₂ (%)</label><input name="raSpo2" type="number"></div><div><label>Nhiệt độ (°C)</label><input name="raNhiet" type="number" step="0.1"></div><div><label>Phẫu thuật / thủ thuật</label><select name="phauThuat"><option></option><option>Không</option><option>Có</option></select></div></div>
+  <div class="row"><div><label>Huyết áp (mmHg)</label><input name="raHa" placeholder="120/80"></div><div><label>Mạch (l/ph)</label><input name="raMach" type="number"></div><div><label>Nhịp thở (l/ph)</label><input name="raNhipTho" type="number"></div><div><label>SpO₂ (%)</label><input name="raSpo2" type="number"></div><div><label>Nhiệt độ (°C)</label><input name="raNhiet" type="number" step="0.1"></div><div><label>Phẫu thuật / thủ thuật</label><select name="phauThuat" onchange="togglePT()"><option></option><option>Không</option><option>Phẫu thuật</option><option>Thủ thuật</option><option value="Có">Có (hồ sơ cũ – chưa rõ loại)</option></select></div><div class="pt-ten" style="grid-column:span 2;display:none"><label id="ptLbl">Tên phẫu thuật / thủ thuật</label><input name="ptTen" placeholder="Ghi tên phẫu thuật / thủ thuật"></div></div>
   <div class="row r2"><div><label>Diễn biến / tình trạng trước ra viện</label><textarea name="dienBienRa" placeholder="Ổn, tỉnh, tiếp xúc tốt..."></textarea></div><div><label>Dặn dò</label><textarea name="danDo"></textarea></div></div>
   <label>Toa thuốc (gợi ý từ danh mục thuốc hiện có)</label>
   <div class="tw"><table class="rx"><thead id="rxHead"></thead><tbody id="rxBody"></tbody></table></div>
@@ -432,12 +441,26 @@ tr.x:hover td{background:var(--hl)}tr.x.on td{background:#fbefd9;font-weight:600
   <div class="tw"><table class="rx"><thead><tr><th>Mã ICD-10</th><th>Tên chẩn đoán</th><th></th></tr></thead><tbody id="dxVaoBody"></tbody></table></div>
   <div class="bar"><button type="button" class="btn sec sm" onclick="addDx({},'dxVaoBody')">+ Thêm chẩn đoán</button></div>
 </fieldset>
+<div id="inpHist"></div>
 <fieldset><legend>Diễn biến ngày <span id="inpDay"></span></legend>
   <div><label class="req">Diễn biến hiện tại</label><textarea name="dienBien" placeholder="BN ngủ được, ăn uống được..."></textarea></div>
   <div class="row"><div><label>Huyết áp</label><input name="ha"></div><div><label>Mạch</label><input name="mach" type="number"></div><div><label>Nhiệt độ</label><input name="nhietDo" type="number" step="0.1"></div><div><label>SpO₂ (%)</label><input name="spo2" type="number"></div></div>
   <div><label class="req">Xử trí & theo dõi tiếp theo</label><textarea name="xuTri" placeholder="Dùng thuốc theo y lệnh"></textarea></div>
 </fieldset>
 </div></form></dialog>
+
+<dialog id="dlgCV"><form method="dialog" id="fCV" onsubmit="return false">
+<div class="dh"><h2>NB chuyển viện</h2><button class="btn sec sm" type="button" onclick="dlgCV.close()">Đóng</button><button class="btn" type="button" id="cvSaveBtn" onclick="saveCV()">✓ Lưu</button></div>
+<div class="db"><div id="cvInfo"></div><div class="reqmsg" style="display:none"></div>
+<fieldset><legend>Thông tin lúc chuyển <span id="cvLock1" class="tag"></span></legend>
+  <div class="row"><div><label>Ngày tháng năm sinh</label><input name="ngaySinh" placeholder="dd/mm/yyyy"></div><div><label>Số điện thoại NB</label><input name="sdt" inputmode="tel"></div><div style="grid-column:span 2"><label>Phương tiện chuyển</label><input name="phuongTien" list="dlPT" placeholder="Chọn hoặc gõ"></div></div>
+  <div class="row r2"><div><label>Tình trạng NB lúc chuyển</label><textarea name="tinhTrangLuc"></textarea></div><div><label>Nơi chuyển đến (cơ sở khám chữa bệnh nhận NB)</label><input name="noiDen" list="dlCvNoi"></div></div>
+</fieldset>
+<fieldset><legend>Theo dõi sau chuyển <span id="cvLock2" class="tag"></span></legend>
+  <div class="row r2"><div><label>Tình trạng NB sau khi đã chuyển</label><textarea name="tinhTrangSau"></textarea></div><div><label>Người gọi hỏi thăm</label><input name="nguoiGoi" list="dlStaff"></div></div>
+  <div><label>Ghi chú</label><textarea name="ghiChu"></textarea></div>
+</fieldset></div></form></dialog>
+<datalist id="dlPT"><option>Xe cấp cứu 115</option><option>Xe cấp cứu bệnh viện</option><option>Xe gia đình / tự túc</option></datalist><datalist id="dlCvNoi"></datalist>
 
 <dialog id="dlgCnt"><div class="dh"><h2>Chỉnh số liệu (ghi đè)</h2><button class="btn sec sm" onclick="dlgCnt.close()">Đóng</button><button class="btn" onclick="saveCounts()">Lưu</button></div>
 <div class="db"><p class="note">Để trống = dùng số tự tính.</p><div class="row" id="cntForm"></div></div></dialog>
@@ -780,14 +803,14 @@ function reportFor(d){return DB.reports.find(r=>r.id===d)||{id:d,date:d,team:{}}
 function edFor(d){return DB.ed.filter(p=>dutyDate(refT(p))===d).sort((a,b)=>(a.gioVao||'').localeCompare(b.gioVao||''))}
 // V.30: BN nội trú tính theo TỪNG NGÀY – ra viện ngày sau thì ngày trước vẫn là "Đang điều trị" (asOf)
 const asOf=(p,d)=>(p.trangThai&&p.trangThai!=='Đang điều trị'&&p.ngayRa&&p.ngayRa>d)?{...p,trangThai:'Đang điều trị',ngayRa:''}:p;
-function inpFor(d){return DB.inp.filter(p=>{const vao=dutyDate(p.gioVao);if(vao>d)return false;if(p.trangThai&&p.trangThai!=='Đang điều trị'&&p.ngayRa&&p.ngayRa<d)return false;return true}).map(p=>asOf(p,d))}
+function inpFor(d){return DB.inp.filter(p=>{const vao=dutyDate(p.gioVao);if(vao>d)return false;if(p.trangThai&&p.trangThai!=='Đang điều trị'&&p.ngayRa&&p.ngayRa<d)return false;return true}).map(p=>asOf(p,d)).sort((a,b)=>(a.gioVao||'').localeCompare(b.gioVao||''))}
 // V.30: khi Hoàn tất & lưu, chụp lại danh sách BN nội trú của ngày đó (snapInp, chia nhỏ ≤40.000 ký tự/ô Sheets) → báo cáo đã lưu không đổi khi BN ra viện các ngày sau
 const snapRec=(p,d)=>({...asOf(p,d),daily:p.daily?.[d]?{[d]:p.daily[d]}:{}});
 function getSnap(rep){if(!rep||!Array.isArray(rep.snapInp))return null;let a=[...rep.snapInp];for(let i=1;Array.isArray(rep['snapInp_'+i]);i++)a=a.concat(rep['snapInp_'+i]);return a}
 function putSnap(rep,arr){Object.keys(rep).filter(k=>/^snapInp_\d+$/.test(k)).forEach(k=>rep[k]=[]);const ch=[[]];let len=2;
   arr.forEach(x=>{const l=JSON.stringify(x).length+1;if(len+l>40000&&ch[ch.length-1].length){ch.push([]);len=2}ch[ch.length-1].push(x);len+=l});
   ch.forEach((c,i)=>rep[i?'snapInp_'+i:'snapInp']=c)}
-function inpView(d){const rep=reportFor(d),sn=getSnap(rep);if(!sn)return inpFor(d);if(isLockedRep(rep))return sn;
+function inpView(d){const rep=reportFor(d),sn=getSnap(rep);if(!sn)return inpFor(d);if(isLockedRep(rep))return [...sn].sort((a,b)=>(a.gioVao||'').localeCompare(b.gioVao||''));
   const live=inpFor(d),ids=new Set(live.map(p=>p.id));return [...sn.filter(p=>!ids.has(p.id)),...live].sort((a,b)=>(a.gioVao||'').localeCompare(b.gioVao||''))}
 const dayLocked=d=>isLockedRep(reportFor(d));
 function counts(d){const ed=edFor(d),inp=inpView(d),rep=reportFor(d),o=rep.override||{};
@@ -1067,15 +1090,20 @@ function dt24(el){if(el._dt)return;el._dt=1;const kind=el.type;el.type='hidden';
   el._show=()=>{const v=el.value||'';if(kind==='date')di.value=v?vnDate(v.slice(0,10)):'';else if(kind==='datetime-local'){di.value=v?vnDate(v.slice(0,10)):'';ti.value=v?v.slice(11,16):''}else ti.value=v.slice(0,5);di?.classList.remove('miss');ti?.classList.remove('miss')}}
 function dtRefresh(f){f.querySelectorAll('input').forEach(el=>{if(el._show)el._show()})}
 function formGet(f){const o={};[...f.elements].forEach(el=>{if(el.name)o[el.name]=el.value.trim()});return o}
+// V.31: chọn Phẫu thuật / Thủ thuật → hiện ô ghi tên ngay bên cạnh (bắt buộc)
+function togglePT(){const f=$('#fED'),v=f.querySelector('[name=phauThuat]').value,on=/^(Phẫu thuật|Thủ thuật|Có)$/.test(v);f.querySelector('.pt-ten').style.display=on?'':'none';
+  const oc=f.querySelector('[name=phauThuat] option[value="Có"]');if(oc)oc.hidden=v!=='Có';$('#ptLbl').innerHTML=v==='Có'?'Tên phẫu thuật / thủ thuật':'Tên '+v.toLowerCase()+' <span style="color:#c0392b">*</span>'}
 function toggleHC(){const on=$('#fED [name=hoiChan]').value==='Có';$$('#fED .hc').forEach(e=>e.style.opacity=on?1:.45)}
 // V.19: chuyển khoa → chọn khoa (hoặc tự gõ); chuyển viện → chọn nơi đã từng chuyển (hoặc tự gõ)
 const KHOA_LIST=['Khoa Nội tổng hợp','Khoa Ngoại tổng hợp','Khoa Phẫu thuật - GMHS','Khoa Chấn thương chỉnh hình'];
-const isAdmit=k=>k==='Chuyển khoa'||k==='Nhập nội trú';
-function kcPlaces(v){const used={};DB.ed.forEach(p=>{if(p.ketCuc===v&&String(p.noiChuyen||'').trim()){const n=String(p.noiChuyen).trim();used[n]=(used[n]||0)+1}});
-  const hist=Object.keys(used).sort((a,b)=>used[b]-used[a]);return v==='Chuyển khoa'?[...KHOA_LIST,...hist.filter(x=>!KHOA_LIST.some(k=>norm(k)===norm(x)))]:hist}
-function toggleKC(){const f=$('#fED'),v=f.querySelector('[name=ketCuc]').value,on=v==='Chuyển khoa'||v==='Chuyển viện';const box=f.querySelector('.kc-ck');box.style.opacity=on?1:.45;
-  const inp=f.querySelector('[name=noiChuyen]');$('#kcLbl').innerHTML=v==='Chuyển khoa'?'Chuyển đến khoa <span style="color:#c0392b">*</span> <small>(chọn hoặc tự gõ)</small>':v==='Chuyển viện'?'Nơi chuyển viện <span style="color:#c0392b">*</span> <small>(chọn hoặc tự gõ)</small>':'Chuyển khoa / nơi chuyển viện';
-  inp.placeholder=v==='Chuyển khoa'?'Chọn khoa bên dưới hoặc gõ tên khoa':v==='Chuyển viện'?'Gõ tên bệnh viện chuyển đến':'';
+// V.31: gộp "Nhập nội trú" + "Chuyển khoa" thành "Nhập viện" (chọn chuyên khoa); hồ sơ cũ vẫn tính là nhập viện
+const KHOA_ADM=['Nội trú (khoa Cấp cứu)',...KHOA_LIST];
+const isAdmit=k=>k==='Nhập viện'||k==='Chuyển khoa'||k==='Nhập nội trú';
+function kcPlaces(v){const used={};DB.ed.forEach(p=>{if((v==='Nhập viện'?isAdmit(p.ketCuc):p.ketCuc===v)&&String(p.noiChuyen||'').trim()){const n=String(p.noiChuyen).trim();used[n]=(used[n]||0)+1}});
+  const hist=Object.keys(used).sort((a,b)=>used[b]-used[a]);return v==='Nhập viện'?[...KHOA_ADM,...hist.filter(x=>!KHOA_ADM.some(k=>norm(k)===norm(x)))]:hist}
+function toggleKC(){const f=$('#fED'),v=f.querySelector('[name=ketCuc]').value,on=v==='Nhập viện'||v==='Chuyển viện';const box=f.querySelector('.kc-ck');box.style.opacity=on?1:.45;
+  const inp=f.querySelector('[name=noiChuyen]');$('#kcLbl').innerHTML=v==='Nhập viện'?'Nhập viện – chuyên khoa <span style="color:#c0392b">*</span> <small>(chọn hoặc tự gõ)</small>':v==='Chuyển viện'?'Nơi chuyển viện <span style="color:#c0392b">*</span> <small>(chọn hoặc tự gõ)</small>':'Chuyên khoa nhập viện / nơi chuyển viện';
+  inp.placeholder=v==='Nhập viện'?'Chọn chuyên khoa bên dưới hoặc gõ tên khoa':v==='Chuyển viện'?'Gõ tên bệnh viện chuyển đến':'';
   const L=on?kcPlaces(v):[];$('#dlNoiChuyen').innerHTML=L.map(x=>`<option value="${esc(x)}">`).join('');
   $('#kcChips').innerHTML=L.slice(0,8).map(x=>`<button type="button" class="chipbtn${norm(inp.value)===norm(x)?' on':''}" data-v="${esc(x)}">${esc(x)}</button>`).join('');
   $('#kcChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{inp.value=b.dataset.v;inp.classList.remove('miss');toggleKC()});
@@ -1091,7 +1119,7 @@ const createdAt=p=>p.createdVN||p.updatedVN||p.gioVao||'';
 const lockAt=p=>{const t=tsMs(createdAt(p));return isNaN(t)?'':new Date(t+EDIT_HOURS*3600e3).toISOString().slice(0,19)};
 const isLocked=p=>!!p&&!!p.id&&!isNaN(tsMs(createdAt(p)))&&tsMs(nowHCM())-tsMs(createdAt(p))>EDIT_HOURS*3600e3;
 const editCount=p=>Math.max(0,(+p.rev||0)-1);
-const ED_FLD={hoTen:'Họ tên',gioiTinh:'Giới',namSinh:'Năm sinh',quocTich:'Quốc tịch',maBN:'Mã BN',gioVao:'Giờ vào',lyDo:'Lí do',ha:'Huyết áp',mach:'Mạch',nhipTho:'Nhịp thở',spo2:'SpO₂',nhietDo:'Nhiệt độ',chieuCao:'Chiều cao',canNang:'Cân nặng',lamSang:'Lâm sàng',khamLS:'Khám LS',xuTriBD:'Xử trí ban đầu',cls:'CLS',hoiChan:'Hội chẩn',hcCK:'CK hội chẩn',hcBS:'BS hội chẩn',hcGio:'Giờ gọi',hcHotline:'Hotline',cdNhap:'CĐ nhập viện',cdRa:'CĐ ra viện',ketCuc:'Kết cục',noiChuyen:'Nơi chuyển',gioRa:'Giờ ra/chuyển',dienBienRa:'Diễn biến trước ra viện',taiKham:'Tái khám',ngayTaiKham:'Ngày tái khám',danDo:'Dặn dò',bsCC:'BS cấp cứu',xuTriBDThuoc:'Thuốc xử trí ban đầu',toaThuocText:'Toa thuốc',phauThuat:'Phẫu thuật'};
+const ED_FLD={hoTen:'Họ tên',gioiTinh:'Giới',namSinh:'Năm sinh',quocTich:'Quốc tịch',maBN:'Mã BN',gioVao:'Giờ vào',lyDo:'Lí do',ha:'Huyết áp',mach:'Mạch',nhipTho:'Nhịp thở',spo2:'SpO₂',nhietDo:'Nhiệt độ',chieuCao:'Chiều cao',canNang:'Cân nặng',lamSang:'Lâm sàng',khamLS:'Khám LS',xuTriBD:'Xử trí ban đầu',cls:'CLS',hoiChan:'Hội chẩn',hcCK:'CK hội chẩn',hcBS:'BS hội chẩn',hcGio:'Giờ gọi',hcHotline:'Hotline',cdNhap:'CĐ nhập viện',cdRa:'CĐ ra viện',ketCuc:'Kết cục',noiChuyen:'Nơi chuyển',gioRa:'Giờ ra/chuyển',dienBienRa:'Diễn biến trước ra viện',taiKham:'Tái khám',ngayTaiKham:'Ngày tái khám',danDo:'Dặn dò',bsCC:'BS cấp cứu',xuTriBDThuoc:'Thuốc xử trí ban đầu',toaThuocText:'Toa thuốc',phauThuat:'Phẫu thuật',ptTen:'Tên PT/TT'};
 const edDiff=(a,b)=>Object.keys(ED_FLD).filter(k=>String(a?.[k]??'').trim()!==String(b?.[k]??'').trim()).map(k=>ED_FLD[k]);
 function flashCard(id){setTimeout(()=>{const el=document.querySelector(`.pt[data-id="${id}"]`);if(el){el.scrollIntoView?.({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2500)}},100)}
 function editedTag(p){const n=editCount(p);if(!n)return'';const last=(p.edits||[]).slice(-1)[0];
@@ -1105,7 +1133,7 @@ function openED(id){try{return openED_(id)}catch(e){console.error(e);showErr('Kh
 function showErr(t,e){const m=t+(e?': '+(e&&e.message||e):'');toast(m);const b=$('#errBar');if(b){b.textContent='⚠ '+m+' (chụp màn hình gửi người hỗ trợ)';b.style.display='block'}}
 // V.13: mở form theo từng bước có bảo vệ — bước nào lỗi vẫn mở form, báo lỗi rõ trong form
 const asArr=v=>{if(Array.isArray(v))return v;if(typeof v==='string'&&v.trim().startsWith('['))try{const x=JSON.parse(v);return Array.isArray(x)?x:[]}catch(e){}return[]};
-function normED(p){if(!p)return p;['toa','bd','dxNhap','dxRa','icdNhap','icdRa','edits'].forEach(k=>{if(p[k]!==undefined&&!Array.isArray(p[k]))p[k]=asArr(p[k])});
+function normED(p){if(!p)return p;if(p.ketCuc==='Chuyển khoa')p.ketCuc='Nhập viện';if(p.ketCuc==='Nhập nội trú'){p.ketCuc='Nhập viện';if(!String(p.noiChuyen||'').trim())p.noiChuyen='Nội trú (khoa Cấp cứu)'}['toa','bd','dxNhap','dxRa','icdNhap','icdRa','edits'].forEach(k=>{if(p[k]!==undefined&&!Array.isArray(p[k]))p[k]=asArr(p[k])});
   if(typeof p.raVitals==='string')try{p.raVitals=JSON.parse(p.raVitals)}catch(e){p.raVitals={}}return p}
 function openDlg(d){try{if(!d.open)d.showModal()}catch(e){d.setAttribute('open','');d.classList.add('fallback')}try{d.scrollTop=0;const b=d.querySelector('.db');if(b)b.scrollTop=0}catch(e){}}
 function openED_(id){
@@ -1122,7 +1150,7 @@ function openED_(id){
   $('#edTitle').textContent=id?'Sửa BN: '+(p.hoTen||''):'Thêm BN cấp cứu';
   step('Ca trực',()=>{const upd=()=>{const g=f.elements.gioRa.value||f.elements.gioVao.value;$('#edShift').textContent=g?('Ngày trực '+vnDate(dutyDate(g))+' · '+(shiftOf(g)==='day'?'Ca 07h30–16h30':'Ca 16h30–07h30')+(f.elements.gioRa.value?' (theo giờ hoàn thành case)':' (tạm theo giờ vào, sẽ tính lại khi nhập giờ ra/chuyển)')):''};f.elements.gioVao.oninput=upd;f.elements.gioRa.oninput=upd;f.elements.gioRa.onchange=upd;upd()});
   step('Kiểm tra giờ ra',()=>{const chkT=()=>{const a=f.elements.gioVao.value,b=f.elements.gioRa.value,w=f.elements.gioRa.nextElementSibling;const bad=a&&b&&b<=a;w?.querySelectorAll('input').forEach(i=>i.classList.toggle('miss',bad));let m=$('#gioRaWarn');if(!m){m=document.createElement('div');m.id='gioRaWarn';m.className='rxw warn';w?.after(m)}m.textContent=bad?'⚠ Giờ ra viện phải sau giờ vào viện ('+vnDT(a)+')':''};f.elements.gioRa.addEventListener('change',chkT);f.elements.gioVao.addEventListener('change',chkT);chkT()});
-  step('Hội chẩn/kết cục',()=>{toggleHC();toggleKC()});
+  step('Hội chẩn/kết cục',()=>{toggleHC();toggleKC();togglePT()});
   step('Gợi ý ICD',()=>wireSuggest(f));
   step('Sinh hiệu',()=>{wireVitalInputs(f,{ha:'ha',mach:'mach',nhipTho:'nhipTho',spo2:'spo2',nhietDo:'nhietDo'});wireVitalInputs2(f)});
   step('Khoá 48 giờ',()=>{edLockUI(f,p);if(isLocked(p))$('#edTitle').textContent='Xem BN (đã khoá): '+(p.hoTen||'')});
@@ -1152,7 +1180,7 @@ async function saveED_(){
   const over=[...$('#bdBody').children,...$('#rxBody').children].filter(tr=>/^⚠ liều|mg\/ngày >/.test(tr._warn||''));
   over.forEach(tr=>tr.querySelector('[data-k=ten]')?.classList.add('miss'));
   if(over.length){reqBox(f,'Chưa lưu được. Liều thuốc vượt mức tối đa trong Danh mục thuốc: '+over.map(tr=>tr.querySelector('[data-k=ten]').value+' ('+tr._warn.replace(/^⚠\s*/,'')+')').join('; ')+'. Sửa liều/số lần cho đúng rồi lưu lại.');over[0].scrollIntoView?.({block:'center'});return}
-  if(!checkReq(f,[[o.dxNhap.length>0,'Chẩn đoán nhập viện',$('#dxNhapBody [data-k=code]')],[!(o.ketCuc==='Chuyển khoa'||o.ketCuc==='Chuyển viện')||String(o.noiChuyen||'').trim(),o.ketCuc==='Chuyển khoa'?'Khoa chuyển đến':'Nơi chuyển viện',f.querySelector('[name=noiChuyen]')]]))return;
+  if(!checkReq(f,[[o.dxNhap.length>0,'Chẩn đoán nhập viện',$('#dxNhapBody [data-k=code]')],[!(o.ketCuc==='Nhập viện'||o.ketCuc==='Chuyển viện')||String(o.noiChuyen||'').trim(),o.ketCuc==='Nhập viện'?'Chuyên khoa nhập viện':'Nơi chuyển viện',f.querySelector('[name=noiChuyen]')],[!/^(Phẫu thuật|Thủ thuật)$/.test(o.phauThuat||'')||String(o.ptTen||'').trim(),'Tên '+(o.phauThuat||'').toLowerCase(),f.querySelector('[name=ptTen]')]]))return;
   const old=editingED?DB.ed.find(x=>x.id===editingED):null;
   if(old&&isLocked(old)){toast('Hồ sơ đã quá '+EDIT_HOURS+' giờ, không được sửa');return}
   if(old){const ch=edDiff(old,{...o,cdNhap:o.cdNhap,cdRa:o.cdRa,xuTriBDThuoc:o.bd.map(r=>rxText(r,'bd')).join('; '),toaThuocText:o.toa.map(r=>rxText(r,'toa')).join('; ')});o.edits=[...(old.edits||[]),...(ch.length?[{at:nowHCM(),by:CFG.user||'',fields:ch}]:[])].slice(-20);o.createdVN=old.createdVN||old.updatedVN||nowHCM()}
@@ -1164,7 +1192,7 @@ async function saveED_(){
   const L=[...o.dxNhap,...o.dxRa].filter((x,i,a)=>x.code&&x.name&&!oldPairs.has(x.code+'|'+norm(x.name))&&a.findIndex(y=>y.code===x.code&&norm(y.name)===norm(x.name))===i).flatMap(x=>learn(x.name,[x.code]));
   dlgED.close();await save('ED_Patients',o);if(L.length)await save('ICD_Learned',L);
   let newIp=null;
-  if(isAdmit(o.ketCuc)&&!DB.inp.find(x=>x.fromED===o.id)){newIp={id:uid(),fromED:o.id,hoTen:o.hoTen,gioiTinh:o.gioiTinh,namSinh:o.namSinh,quocTich:o.quocTich,maBN:o.maBN,gioVao:o.gioRa||o.gioVao,cdVao:o.cdRa||o.cdNhap,icdVao:o.icdRa.length?o.icdRa:o.icdNhap,dxVao:o.dxRa.length?o.dxRa:o.dxNhap,khoa:o.ketCuc==='Chuyển khoa'?String(o.noiChuyen||'').trim():'Nội trú',trangThai:'Đang điều trị',canXacNhan:true,daily:{}};await save('Inpatients',newIp)}
+  if(isAdmit(o.ketCuc)&&!DB.inp.find(x=>x.fromED===o.id)){newIp={id:uid(),fromED:o.id,hoTen:o.hoTen,gioiTinh:o.gioiTinh,namSinh:o.namSinh,quocTich:o.quocTich,maBN:o.maBN,gioVao:o.gioRa||o.gioVao,cdVao:o.cdRa||o.cdNhap,icdVao:o.icdRa.length?o.icdRa:o.icdNhap,dxVao:o.dxRa.length?o.dxRa:o.dxNhap,khoa:String(o.noiChuyen||'').trim()||'Nội trú',trangThai:'Đang điều trị',canXacNhan:true,daily:{}};await save('Inpatients',newIp)}
   renderReport();toast(old?'Đã lưu thay đổi: '+o.hoTen+' (đã sửa '+editCount(o)+' lần)':'Đã lưu '+o.hoTen);flashCard(o.id);
   if(newIp)setTimeout(()=>{openInp(newIp.id);toast('BN '+o.hoTen+' đã chuyển xuống BN nội trú – vui lòng hoàn thành thông tin rồi bấm ✓ Hoàn tất & lưu')},350);
 }
@@ -1175,9 +1203,15 @@ let editingInp=null;
 function openInp(id){const f=$('#fInp');const p=id?DB.inp.find(x=>x.id===id):{quocTich:'Việt Nam',trangThai:'Đang điều trị',daily:{}};editingInp=id||null;f.querySelectorAll('.miss').forEach(e=>e.classList.remove('miss'));reqBox(f,'');
   const d=p.daily?.[curDate]||{};const prev=Object.keys(p.daily||{}).filter(k=>k<curDate).sort().pop();const pd=prev?p.daily[prev]:{};
   formSet(f,{...p,dienBien:d.dienBien||'',ha:d.ha||'',mach:d.mach||'',nhietDo:d.nhietDo||'',spo2:d.spo2||'',xuTri:d.xuTri||pd.xuTri||''});
-  $('#inpDay').textContent=vnDate(curDate);$('#dxVaoBody').innerHTML='';{const dv=dxVaoFromRecord(p);dv.length?dv.forEach(x=>addDx(x,'dxVaoBody')):addDx({},'dxVaoBody')}
+  $('#inpDay').textContent=vnDate(curDate);$('#inpHist').innerHTML=inpHistHTML(p);$('#dxVaoBody').innerHTML='';{const dv=dxVaoFromRecord(p);dv.length?dv.forEach(x=>addDx(x,'dxVaoBody')):addDx({},'dxVaoBody')}
   {const rm=$('#inpRemind');rm.style.display=p.canXacNhan?'block':'none';rm.innerHTML=p.canXacNhan?`⚠ BN chuyển từ Cấp cứu${p.khoa?' sang <b>'+esc(p.khoa)+'</b>':''}. Bác sĩ vui lòng kiểm tra, hoàn thành thông tin (diễn biến, xử trí…) rồi bấm <b>✓ Hoàn tất &amp; lưu</b> để xác nhận.`:''}
   $('#inpLos').textContent=p.gioVao?'Ngày nằm viện thứ '+losDays({...p,trangThai:'Đang điều trị'},curDate):'';wireSuggest(f);wireVitalInputs(f,{ha:'ha',mach:'mach',nhietDo:'nhietDo',spo2:'spo2'});dlgInp.showModal()}
+// V.31: BN nằm qua ngày sau → mở hồ sơ thấy diễn biến, sinh hiệu, xử trí các ngày trước + chẩn đoán (CHỈ XEM, không sửa); chỉ cập nhật diễn biến của ngày đang mở
+function inpHistHTML(p){const days=Object.keys(p.daily||{}).filter(k=>k<curDate).sort();if(!days.length)return '';
+  const dx=dxVaoFromRecord(p).map(x=>esc(x.name||ICD.get(x.code)||'')+(x.code?' <b>('+esc(x.code)+')</b>':'')).join(' · ');
+  const vs=d=>[d.ha&&'HA '+d.ha,d.mach&&'Mạch '+d.mach,d.nhietDo&&'Nhiệt độ '+d.nhietDo,d.spo2&&'SpO₂ '+d.spo2+'%'].filter(Boolean).map(esc).join(' · ');
+  return `<fieldset class="hist"><legend>🔒 Các ngày trước – chỉ xem, không chỉnh sửa</legend><div class="meta" style="margin-bottom:6px">Chẩn đoán vào viện: ${dx||'–'}</div>${days.map(k=>{const d=p.daily[k]||{};
+    return `<div class="hday"><b>${esc(vnDate(k))}</b> <span class="tag">ngày nằm viện thứ ${losDays({...p,trangThai:'Đang điều trị'},k)}</span>${d.dienBien?`<div><i>Diễn biến:</i> ${esc(d.dienBien)}</div>`:''}${vs(d)?`<div><i>Sinh hiệu:</i> ${vs(d)}</div>`:''}${d.xuTri?`<div><i>Xử trí &amp; theo dõi:</i> ${esc(d.xuTri)}</div>`:''}</div>`}).join('')}</fieldset>`}
 async function saveInp(){const f=$('#fInp'),o=formGet(f);if(dayLocked(curDate)){reqBox(f,'Chưa lưu được. '+'Báo cáo ngày '+vnDate(curDate)+' đã lưu (khoá). Muốn sửa: mở báo cáo ngày đó → ✎ Chỉnh sửa báo cáo (ghi lý do).'+' Cập nhật BN nội trú ở báo cáo ngày hôm nay.');return}const dxV=dxRows('dxVaoBody');if(!checkReq(f,[[dxV.length>0,'Chẩn đoán vào viện',$('#dxVaoBody [data-k=code]')]],o.trangThai&&o.trangThai!=='Đang điều trị'?['dienBien','xuTri']:[]))return;
   const old=editingInp?DB.inp.find(x=>x.id===editingInp):{daily:{}};
   const p={...old,id:old.id||uid(),hoTen:o.hoTen.toUpperCase(),gioiTinh:o.gioiTinh,namSinh:o.namSinh,quocTich:o.quocTich,gioVao:o.gioVao,maBN:o.maBN,bsDieuTri:o.bsDieuTri,trangThai:o.trangThai,ngayRa:o.trangThai!=='Đang điều trị'?(o.ngayRa||nowHCM().slice(0,10)):'',canXacNhan:false,dxVao:dxV,cdVao:dxV.map(x=>x.name||ICD.get(x.code)||x.code).join(' + '),icdVao:dxV.map(x=>x.code).filter(Boolean)};
@@ -1215,7 +1249,7 @@ function reportModel(){
   const edBlock=(p,i)=>{B.push({t:'h',text:'BỆNH NHÂN '+pad(i+1)+':'});
     const kc=p.ketCuc||'';
     const dxr=dxFromRecord(p);const rv=p.raVitals&&Object.values(p.raVitals).some(x=>has(x));
-    const kcTxt=kc==='Nhập nội trú'?'Chuyển khoa: Nội trú':/Chuyển/.test(kc)&&has(p.noiChuyen)?kc+': '+p.noiChuyen:kc;
+    const kcTxt=(kc==='Nhập viện'||/Chuyển/.test(kc))&&has(p.noiChuyen)?kc+': '+p.noiChuyen:kc;
     const X=(k,arr)=>HID(k)?[]:arr;
     const xt=[...X('x_cdr',dxr.length?[L('• Chẩn đoán ra viện / chuyển khoa:'),...dxr.map(x=>L('    '+(x.name||ICD.get(x.code)||''),x.code?[' ('+x.code+')','i']:['','']))]:[]),
       ...X('x_kc',has(kc)?[L('• ',[kcTxt,'b'],has(p.gioRa)?[' vào lúc '+vnDT(p.gioRa),'']:['',''])]:[]),...X('x_gio',!has(kc)&&has(p.gioRa)?[L('• Vào lúc: '+vnDT(p.gioRa))]:[]),
@@ -1333,10 +1367,10 @@ function setRange(n){$('#dTo').value=curDate;$('#dFrom').value=addDays(curDate,-
 const pct=(a,b)=>b?(a/b*100).toFixed(1).replace('.',',')+'%':'–';
 let DF={};// bộ lọc đang chọn: {shift, day, hour, disp, icd, doc}
 const DIM={shift:p=>shiftOf(refT(p)),day:p=>dutyDate(refT(p)),hour:p=>String(+(p.gioVao||'').slice(11,13)),disp:p=>p.ketCuc||'(chưa ghi)',
-  icd:p=>(p.icdRa?.length?p.icdRa:p.icdNhap||[]),ck:p=>p.hoiChan==='Có'?(String(p.hcCK||'').trim()||'(chưa ghi chuyên khoa)'):'Không hội chẩn',ckc:p=>p.ketCuc==='Nhập nội trú'?'Nội trú':p.ketCuc==='Chuyển khoa'?(String(p.noiChuyen||'').trim()||'(chưa ghi khoa)'):'Không nhập/chuyển khoa',doc:p=>p.bsCC||rosterFor(dutyDate(refT(p)))?.capCuu||'(chưa ghi)'};
+  icd:p=>(p.icdRa?.length?p.icdRa:p.icdNhap||[]),ck:p=>p.hoiChan==='Có'?(String(p.hcCK||'').trim()||'(chưa ghi chuyên khoa)'):'Không hội chẩn',ckc:p=>isAdmit(p.ketCuc)?(String(p.noiChuyen||'').trim()||'(chưa ghi khoa)'):'Không nhập viện',doc:p=>p.bsCC||rosterFor(dutyDate(refT(p)))?.capCuu||'(chưa ghi)'};
 const DIMLBL={shift:'Ca',day:'Ngày',hour:'Giờ vào',disp:'Kết cục',icd:'ICD-10',ck:'CK hội chẩn',ckc:'Khoa nhập/chuyển',doc:'BS Cấp cứu'};
 const valLbl=(d,v)=>d==='shift'?(v==='day'?'Ca sáng 07h30–16h30':'Ca tối 16h30–07h30'):d==='day'?vnDate(v):d==='hour'?v+'h–'+(+v+1)+'h':d==='icd'?v+' '+(ICD.get(v)||''):v;
-const isAdm=p=>/Nhập nội trú|Chuyển khoa/.test(p.ketCuc||''),isTrans=p=>p.ketCuc==='Chuyển viện',isOK=p=>REQ_ED.every(k=>String(p[k]??'').trim()),hasIcd=p=>(p.icdNhap||[]).length||(p.icdRa||[]).length;
+const isPT=p=>['Có','Phẫu thuật','Thủ thuật'].includes(p.phauThuat);const isAdm=p=>isAdmit(p.ketCuc),isTrans=p=>p.ketCuc==='Chuyển viện',isOK=p=>REQ_ED.every(k=>String(p[k]??'').trim()),hasIcd=p=>(p.icdNhap||[]).length||(p.icdRa||[]).length;
 function dfMatch(p,skip){return Object.entries(DF).every(([d,v])=>{if(d===skip)return true;const x=DIM[d](p);return Array.isArray(x)?x.includes(v):x===v})}
 function dfToggle(d,v){if(DF[d]===v)delete DF[d];else DF[d]=v;renderDash()}
 function dfClear(){DF={};renderDash()}
@@ -1389,7 +1423,7 @@ function renderDash(){
   const los=median(ed.map(p=>minutes(p.gioVao,p.gioRa)));const hc=ed.filter(p=>p.hoiChan==='Có');const ptN=ed.filter(p=>p.phauThuat).length;
   const K=[[n,'lượt BN cấp cứu'],[(n/days).toFixed(1).replace('.',','),'lượt BN / ngày'],[pct(ed.filter(p=>shiftOf(refT(p))==='night').length,n),'thuộc ca tối 16h30–07h30'],
     [los==null?'–':Math.round(los)+' phút','ED LOS trung vị'],[pct(ed.filter(isAdm).length,n),'nhập viện (nội trú / chuyển khoa)'],[pct(ed.filter(isTrans).length,n),'chuyển viện'],
-    [pct(ed.filter(p=>p.ketCuc==='Xin về').length,n),'xin về'],[ptN?pct(ed.filter(p=>p.phauThuat==='Có').length,ptN):'–','phẫu thuật / thủ thuật'+(ptN?` (trên ${ptN} BN có ghi)`:' (chưa có dữ liệu)')],
+    [pct(ed.filter(p=>p.ketCuc==='Xin về').length,n),'xin về'],[ptN?pct(ed.filter(p=>isPT(p)).length,ptN):'–','phẫu thuật / thủ thuật'+(ptN?` (trên ${ptN} BN có ghi)`:' (chưa có dữ liệu)')],
     [pct(hc.length,n),'có hội chẩn on-call'],[pct(hc.filter(p=>p.hcHotline==='Có').length,hc.length),'hội chẩn qua hotline'],[pct(ed.filter(isOK).length,n),'hồ sơ đủ mục *'],[pct(ed.filter(hasIcd).length,n),'có mã ICD-10'],
     [pct(ed.filter(p=>Object.keys(vitalFlags(p)).length).length,n),'có sinh hiệu bất thường lúc vào']];
   DASH_KPI=K.map(x=>x[1]);$('#dK').innerHTML=K.map(([v,l],i)=>`<div class="kp${DHID('kpi_'+i)?' hide':''}"><b>${v}</b><span>${l}</span></div>`).join('');
@@ -1407,7 +1441,7 @@ function renderDash(){
   const pieDim=(dim,el,keep)=>{const e=base.filter(p=>dfMatch(p,dim)&&keep(p));const cnt={};e.forEach(p=>{const k=DIM[dim](p);cnt[k]=(cnt[k]||0)+1});
     const all={};base.filter(keep).forEach(p=>{const k=DIM[dim](p);all[k]=(all[k]||0)+1});const order=Object.entries(all).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],'vi')).map(x=>x[0]);
     $(el).innerHTML=pieX(dim,Object.entries(cnt).sort((x,y)=>y[1]-x[1]),order)};
-  pieDim('ck','#dCK',p=>p.hoiChan==='Có');pieDim('ckc','#dCKC',p=>/Nhập nội trú|Chuyển khoa/.test(p.ketCuc||''));
+  pieDim('ck','#dCK',p=>p.hoiChan==='Có');pieDim('ckc','#dCKC',p=>isAdmit(p.ketCuc));
   // ICD
   const eI=base.filter(p=>dfMatch(p,'icd'));const ic={};eI.forEach(p=>DIM.icd(p).forEach(c=>ic[c]=(ic[c]||0)+1));
   $('#dIcd').innerHTML=hbarsX('icd',Object.entries(ic).sort((x,y)=>y[1]-x[1]).slice(0,10).map(([c,v])=>[c,v,c+' '+(ICD.get(c)||'')]),eI.length);
@@ -1415,7 +1449,7 @@ function renderDash(){
   const eB=base.filter(p=>dfMatch(p,'doc'));const doc={};eB.forEach(p=>{const d=DIM.doc(p);(doc[d]=doc[d]||[]).push(p)});
   $('#dDoc').innerHTML='<tr><th>Bác sĩ trực Cấp cứu</th><th class="n">Số BN</th><th class="n">LOS trung vị (phút)</th><th class="n">% nhập viện</th><th class="n">% chuyển viện</th><th class="n">% xin về</th><th class="n">% phẫu thuật</th><th class="n">% đủ mục *</th><th class="n">% có ICD</th></tr>'+
     Object.entries(doc).sort((x,y)=>y[1].length-x[1].length).map(([d,l])=>{const m=median(l.map(p=>minutes(p.gioVao,p.gioRa)));const pt=l.filter(p=>p.phauThuat);const s=DF.doc;
-      return `<tr class="x${s!=null?(s===d?' on':' dim'):''}" onclick="dfToggle('doc','${esc(d).replace(/'/g,"\\'")}')" title="Bấm để lọc theo ${esc(d)}"><td>${esc(d)}</td><td class="n">${l.length}</td><td class="n">${m==null?'–':Math.round(m)}</td><td class="n">${pct(l.filter(isAdm).length,l.length)}</td><td class="n">${pct(l.filter(isTrans).length,l.length)}</td><td class="n">${pct(l.filter(p=>p.ketCuc==='Xin về').length,l.length)}</td><td class="n">${pt.length?pct(pt.filter(p=>p.phauThuat==='Có').length,pt.length):'–'}</td><td class="n">${pct(l.filter(isOK).length,l.length)}</td><td class="n">${pct(l.filter(hasIcd).length,l.length)}</td></tr>`}).join('');
+      return `<tr class="x${s!=null?(s===d?' on':' dim'):''}" onclick="dfToggle('doc','${esc(d).replace(/'/g,"\\'")}')" title="Bấm để lọc theo ${esc(d)}"><td>${esc(d)}</td><td class="n">${l.length}</td><td class="n">${m==null?'–':Math.round(m)}</td><td class="n">${pct(l.filter(isAdm).length,l.length)}</td><td class="n">${pct(l.filter(isTrans).length,l.length)}</td><td class="n">${pct(l.filter(p=>p.ketCuc==='Xin về').length,l.length)}</td><td class="n">${pt.length?pct(pt.filter(p=>isPT(p)).length,pt.length):'–'}</td><td class="n">${pct(l.filter(isOK).length,l.length)}</td><td class="n">${pct(l.filter(hasIcd).length,l.length)}</td></tr>`}).join('');
   // Danh sách chi tiết theo bộ lọc
   const L=[...ed].sort((x,y)=>(y.gioVao||'').localeCompare(x.gioVao||''));
   $('#dList').innerHTML=L.length?'<tr><th>Ngày trực</th><th>Giờ vào</th><th>Ca</th><th>Bệnh nhân</th><th>Chẩn đoán</th><th>Kết cục</th><th class="n">LOS</th><th>Sinh hiệu</th><th>BS CC</th></tr>'+L.slice(0,300).map(p=>`<tr class="x" onclick="curDate='${dutyDate(refT(p))}';go('report');openED('${p.id}')"><td>${vnDate(dutyDate(refT(p)))}</td><td>${esc((p.gioVao||'').slice(11,16))}</td><td><span class="sh ${shiftOf(refT(p))}">${shiftOf(refT(p))==='day'?'Sáng':'Tối'}</span></td><td>${esc(p.hoTen)}${editCount(p)?'<span class="edstar" title="Đã sửa '+editCount(p)+' lần">*</span>':''}</td><td>${esc(p.cdRa||p.cdNhap||'')} <span class="note">${(DIM.icd(p)).join(', ')}</span></td><td>${esc(p.ketCuc||'')}</td><td class="n">${minutes(p.gioVao,p.gioRa)??'–'}</td><td>${vitalTags(p)||'<span class="note">bình thường</span>'}</td><td>${esc(DIM.doc(p))}</td></tr>`).join(''):'<tr><td class="note">Không có BN phù hợp bộ lọc.</td></tr>';
@@ -1517,8 +1551,9 @@ function clearLocal(){if(confirm('Xoá toàn bộ dữ liệu lưu trên trình 
 
 
 /* ===================== Phiên bản & đồng hồ ===================== */
-const APP_VERSION='V.30';
+const APP_VERSION='V.31';
 const CHANGELOG=[
+ ['V.31','22/12/2026','Kết cục BN cấp cứu: gộp Nhập nội trú + Chuyển khoa thành "Nhập viện" (chọn chuyên khoa hoặc tự gõ; hồ sơ cũ tự đổi). Phẫu thuật / thủ thuật: chọn Phẫu thuật hoặc Thủ thuật → hiện ô ghi tên bên cạnh (bắt buộc). BN nội trú xếp theo giờ vào viện cũ → mới; mở hồ sơ thấy diễn biến, sinh hiệu, xử trí các ngày trước + chẩn đoán (chỉ xem). Trang mới NB CHUYỂN VIỆN: tự lọc BN chuyển viện (cấp cứu + nội trú), lấy sẵn thông tin hồ sơ, nhập phần còn thiếu, in PDF khổ ngang giấy tiêu đề SIG; thông tin lúc chuyển khoá sau 24 giờ, mục theo dõi sau chuyển khoá 24 giờ sau khi nhập.'],
  ['V.30','22/12/2026','Báo cáo trực: xem / In PDF / Word / Zalo được TRƯỚC khi lưu; nút ✓ Hoàn tất & lưu dời xuống cuối. Đã lưu = khoá toàn bộ (thành phần trực, số liệu, BN cấp cứu và BN nội trú của ngày đó; muốn sửa phải ghi lý do). Hạn sửa đến 12h00 ngày hôm sau, quá hạn khoá vĩnh viễn. BN nội trú tính theo từng ngày: báo cáo đã lưu giữ nguyên danh sách & số BN nội trú của ngày đó dù BN ra viện các ngày sau; ngày ra mặc định là ngày hiện tại.'],
  ['V.29','20/12/2026','Sửa nhận nhầm thuốc nguy cơ cao: dịch truyền đẳng trương/cân bằng (Ringer lactat, NaCl 0,9%, Glucose 5–10%) không còn bị in đậm; hoạt chất nhiều thành phần (vd Ringer có kali clorid lượng nhỏ) không dùng để dò nhóm ISMP. KCl đậm đặc, NaCl ≥3%, Glucose ≥20% vẫn là nguy cơ cao.'],
  ['V.28','19/12/2026','Toa thuốc (in/Word): cách dùng (đường dùng, Sáng/Trưa/Chiều/Tối, ghi chú) xuống dòng riêng dưới tên thuốc, chữ nhỏ hơn 1 cỡ, thụt vào 1cm. BN nội trú: thêm ô BS điều trị chính (bắt buộc, gợi ý tên), in cạnh giờ vào viện.'],
@@ -1613,8 +1648,78 @@ async function markSrcSeen(url){const x=(DB.icdSrc||[]).find(s=>s.url===url);if(
 
 /* ===================== Điều hướng ===================== */
 function go(p){if(typeof REPORT_ONLY!=='undefined'&&REPORT_ONLY)p='report';$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$$('section[id^=p-]').forEach(s=>s.classList.toggle('hide',s.id!=='p-'+p));
-  ({report:renderReport,dash:renderDash,roster:renderRoster,icd:()=>{renderIcd();renderIcdSources()},drug:renderDrugs,set:()=>{loadSettings();renderQr()}})[p]?.();location.hash=p}
+  ({report:renderReport,dash:renderDash,cv:renderCV,roster:renderRoster,icd:()=>{renderIcd();renderIcdSources()},drug:renderDrugs,set:()=>{loadSettings();renderQr()}})[p]?.();location.hash=p}
 $('#nav').onclick=e=>{if(e.target.dataset.p)go(e.target.dataset.p)};
+
+/* ===================== V.31: NB chuyển viện ===================== */
+// Dữ liệu bổ sung lưu ở sheet Reports, id "CV-<ed|inp>-<id BN>" (không đổi Apps Script). Thông tin có sẵn lấy trực tiếp từ hồ sơ BN.
+const CV_CORE=['ngaySinh','sdt','phuongTien','tinhTrangLuc','noiDen'],CV_FU=['tinhTrangSau','nguoiGoi','ghiChu'];
+const CV_LBL={ngaySinh:'Ngày sinh',sdt:'SĐT',phuongTien:'Phương tiện',tinhTrangLuc:'Tình trạng lúc chuyển',noiDen:'Nơi chuyển đến',tinhTrangSau:'Tình trạng sau chuyển',nguoiGoi:'Người gọi hỏi thăm',ghiChu:'Ghi chú'};
+const cvId=(src,id)=>'CV-'+src+'-'+id;
+const plus24=t=>t?addDays(t.slice(0,10),1)+'T'+(t.slice(11,16)||'23:59'):'';
+const cvNow=()=>nowHCM().slice(0,16);
+const dxTxt=a=>a.map(x=>(x.name||ICD.get(x.code)||'')+(x.code?' ('+x.code+')':'')).filter(x=>x.trim()).join('; ');
+function cvRows(){const R=[];
+  DB.ed.filter(p=>p.ketCuc==='Chuyển viện').forEach(p=>{const cv=DB.reports.find(r=>r.id===cvId('ed',p.id))||{};const v=p.raVitals||{};
+    const vs=[v.ha&&'HA '+v.ha,v.mach&&'M '+v.mach,v.nhipTho&&'NT '+v.nhipTho,v.spo2&&'SpO₂ '+v.spo2+'%',v.nhietDo&&'T° '+v.nhietDo].filter(Boolean).join(', ');
+    const dxa=dxFromRecord(p).length?dxFromRecord(p):dxNhapFromRecord(p);
+    R.push({src:'ed',p,cv,at:String(p.gioRa||p.gioVao||'').slice(0,16),khoa:'Cấp cứu',dx:dxTxt(dxa)||p.cdRa||p.cdNhap||'',
+      autoLuc:[p.dienBienRa,vs].filter(x=>String(x||'').trim()).join('. '),linkNoi:String(p.noiChuyen||'').trim(),bs:p.bsCC||''})});
+  DB.inp.filter(p=>p.trangThai==='Chuyển viện').forEach(p=>{const cv=DB.reports.find(r=>r.id===cvId('inp',p.id))||{};const days=Object.keys(p.daily||{}).sort();const last=p.daily?.[p.ngayRa]||p.daily?.[days[days.length-1]]||{};
+    R.push({src:'inp',p,cv,at:p.ngayRa?p.ngayRa+'T23:59':String(p.updatedVN||'').slice(0,16),dateOnly:true,khoa:p.khoa&&p.khoa!=='Nội trú'?p.khoa:'Nội trú',dx:dxTxt(dxVaoFromRecord(p))||p.cdVao||'',
+      autoLuc:String(last.dienBien||'').trim(),linkNoi:'',bs:p.bsDieuTri||''})});
+  R.forEach(r=>{const c=r.cv;r.id=cvId(r.src,r.p.id);r.date=r.at.slice(0,10);r.dob=c.ngaySinh||r.p.namSinh||'';r.luc=c.tinhTrangLuc||r.autoLuc;r.noi=r.linkNoi||c.noiDen||'';
+    r.coreLocked=!!r.at&&cvNow()>=plus24(r.at)});
+  return R.sort((a,b)=>a.at.localeCompare(b.at))}
+const cvFuLocked=(cv,k)=>!!(cv?.fAt?.[k])&&cvNow()>=plus24(cv.fAt[k]);
+function cvFiltered(){const f=$('#cvFrom').value,t=$('#cvTo').value,src=$('#cvSrc').value,q=deacc($('#cvQ').value.trim());
+  return cvRows().filter(r=>(!f||r.date>=f)&&(!t||r.date<=t)&&(!src||r.src===src)&&(!q||deacc([r.p.hoTen,r.p.maBN,r.noi,r.dx,r.bs].join(' ')).includes(q)))}
+const CV_HEAD=['STT','Ngày chuyển','Họ và tên người bệnh','Ngày tháng năm sinh','Giới tính','Khoa/ phòng chuyển NB','Chẩn đoán','Phương tiện chuyển','Tình trạng NB lúc chuyển','Tên cơ sở khám, chữa bệnh nhận NB (Nơi chuyển đến)','Số điện thoại NB','Bs khám','Mã y tế','Tình trạng NB sau khi đã chuyển','Người gọi hỏi thăm','Ghi chú'];
+const cvCells=(r,i)=>[i+1,vnDate(r.date)+(r.dateOnly?'':' '+r.at.slice(11,16).replace(':','h')),r.p.hoTen||'',r.dob,r.p.gioiTinh||'',r.khoa,r.dx,r.cv.phuongTien||'',r.luc,r.noi,r.cv.sdt||'',r.bs,r.p.maBN||'',r.cv.tinhTrangSau||'',r.cv.nguoiGoi||'',r.cv.ghiChu||''];
+function renderCV(){if(!$('#cvFrom').value){const t=nowHCM().slice(0,10);$('#cvFrom').value=t.slice(0,8)+'01';$('#cvTo').value=t}
+  ['cvFrom','cvTo','cvSrc','cvQ'].forEach(k=>{const e=$('#'+k);if(!e._cv){e._cv=1;e.addEventListener(k==='cvQ'?'input':'change',renderCV)}});
+  const L=cvFiltered();const ne=L.filter(r=>r.src==='ed').length;
+  $('#cvSum').innerHTML=`<b>${L.length}</b> NB chuyển viện (cấp cứu ${ne} · nội trú ${L.length-ne}) từ ${esc(vnDate($('#cvFrom').value))} đến ${esc(vnDate($('#cvTo').value))}. Ô <span class="cvmiss">chưa nhập</span> = chưa có thông tin, bấm Cập nhật để nhập.`;
+  const miss='<span class="cvmiss">chưa nhập</span>';
+  $('#cvTbl').innerHTML=`<tr>${CV_HEAD.map(h=>`<th>${esc(h)}</th>`).join('')}<th></th></tr>`+(L.length?L.map((r,i)=>{const c=cvCells(r,i);const inputIdx=new Set([3,7,8,9,10,13,14]);
+    const allLocked=r.coreLocked&&CV_FU.every(k=>cvFuLocked(r.cv,k));
+    return `<tr>${c.map((v,j)=>`<td>${String(v).trim()?esc(v):(inputIdx.has(j)?miss:'')}</td>`).join('')}<td><button class="btn ${allLocked?'sec ':''}sm" onclick="openCV('${r.id}')">${allLocked?'🔒 Xem':'Cập nhật'}</button></td></tr>`}).join(''):`<tr><td colspan="17" class="note">Không có NB chuyển viện trong khoảng thời gian này.</td></tr>`)}
+let CV_CUR=null;
+function openCV(id){const r=cvRows().find(x=>x.id===id);if(!r)return;CV_CUR=r;const f=$('#fCV'),c=r.cv;reqBox(f,'');
+  $('#cvInfo').innerHTML=`<table class="kvt">${[['Ngày chuyển',r.dateOnly?vnDate(r.date):vnDT(r.at)],['Họ và tên',r.p.hoTen],['Giới tính · Năm sinh',(r.p.gioiTinh||'')+' · '+(r.p.namSinh||'')],['Khoa/phòng chuyển',r.khoa],['Chẩn đoán',r.dx],['BS khám',r.bs],['Mã y tế',r.p.maBN]].map(([k,v])=>`<tr><th style="text-align:left;width:30%">${esc(k)}</th><td>${esc(v||'')}</td></tr>`).join('')}</table><p class="note">Các thông tin trên lấy tự động từ hồ sơ BN (muốn sửa thì sửa trong hồ sơ).</p>`;
+  const val={ngaySinh:c.ngaySinh||'',sdt:c.sdt||'',phuongTien:c.phuongTien||'',tinhTrangLuc:c.tinhTrangLuc||r.autoLuc,noiDen:r.linkNoi||c.noiDen||'',tinhTrangSau:c.tinhTrangSau||'',nguoiGoi:c.nguoiGoi||'',ghiChu:c.ghiChu||''};
+  for(const k in val){const e=f.elements[k];e.value=val[k];const lk=CV_CORE.includes(k)?(r.coreLocked||(k==='noiDen'&&!!r.linkNoi)):cvFuLocked(c,k);e.readOnly=lk;e.classList.toggle('ro',lk)}
+  const used={};DB.ed.forEach(p=>{if(p.ketCuc==='Chuyển viện'&&p.noiChuyen)used[p.noiChuyen]=1});DB.reports.forEach(x=>{if(x.kind==='cv'&&x.noiDen)used[x.noiDen]=1});$('#dlCvNoi').innerHTML=Object.keys(used).map(x=>`<option value="${esc(x)}">`).join('');
+  $('#cvLock1').textContent=r.coreLocked?'🔒 đã khoá (quá 24 giờ sau chuyển)':'sửa được đến '+vnDT(plus24(r.at));$('#cvLock1').className='tag'+(r.coreLocked?'':' ok');
+  const fl=CV_FU.filter(k=>c.fAt?.[k]);$('#cvLock2').textContent=fl.length?'mỗi mục khoá 24 giờ sau khi nhập':'chưa nhập';
+  const allLocked=r.coreLocked&&CV_FU.every(k=>cvFuLocked(c,k));$('#cvSaveBtn').disabled=allLocked;dlgCV.showModal()}
+async function saveCV(){const r=CV_CUR;if(!r)return;const f=$('#fCV'),now=cvNow();const old=DB.reports.find(x=>x.id===r.id);
+  const rec=old?{...old,fAt:{...(old.fAt||{})}}:{id:r.id,kind:'cv',src:r.src,pid:r.p.id,fAt:{}};const ch=[];
+    CV_CORE.forEach(k=>{if(k==='noiDen'&&r.linkNoi)return;if(r.coreLocked)return;const v=f.elements[k].value.trim();if((rec[k]||'')!==v){ch.push(CV_LBL[k]);rec[k]=v}});
+  CV_FU.forEach(k=>{if(cvFuLocked(rec,k))return;const v=f.elements[k].value.trim();if((rec[k]||'')!==v){ch.push(CV_LBL[k]);rec[k]=v;if(v&&!rec.fAt[k])rec.fAt[k]=now;if(!v)delete rec.fAt[k]}});
+  if(!ch.length){dlgCV.close();toast('Không có thay đổi');return}
+  rec.hist=[...(old?.hist||[]),{at:now,by:CFG.user||'',fields:ch}].slice(-30);
+  await save('Reports',rec);dlgCV.close();renderCV();toast('Đã lưu NB chuyển viện: '+(r.p.hoTen||''))}
+function printCV(){const L=cvFiltered();const w=window.open('','_blank');if(!w){toast('Trình duyệt chặn cửa sổ mới, hãy cho phép pop-up');return}
+  const abs=u=>new URL(u,location.href).href;const f=$('#cvFrom').value,t=$('#cvTo').value;
+  const W=[3.5,7,9,6,4,6,10.5,6,9,9,6,6,5,7,5,5];
+  const rows=L.length?L.map((r,i)=>`<tr>${cvCells(r,i).map((v,j)=>`<td${j===0||j===4?' class="c"':''}>${esc(v)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="16" class="c">Không có NB chuyển viện</td></tr>`;
+  w.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>NB chuyển viện ${vnDate(f)} – ${vnDate(t)}</title><style>
+  @page{size:A4 landscape;margin:0}*{box-sizing:border-box}html,body{margin:0}
+  body{font:8.5pt/1.3 "Times New Roman",serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bg{position:fixed;top:0;left:0;width:297mm;height:210mm;z-index:-1}
+  table.page{width:297mm;border-collapse:collapse}.page>thead td{height:28mm}.page>tfoot td{height:19mm}.page>tbody>tr>td{padding:0 10mm}
+  h1{text-align:center;color:#23326b;font-size:15pt;margin:0 0 1mm}p.c{text-align:center;margin:0 0 2mm}
+  .hot{border:1.5px solid #c00000;background:#fbe9e9;text-align:center;padding:1mm 2mm;margin:0 0 2.5mm;color:#c00000;font-weight:700}
+  table.cv{width:100%;border-collapse:collapse;table-layout:fixed}.cv th,.cv td{border:1px solid #8c8c8c;padding:1mm 1.2mm;vertical-align:top;word-wrap:break-word;overflow-wrap:anywhere}
+  .cv th{background:#f4eee4;color:#23326b;font-size:8pt;text-align:center;vertical-align:middle}.cv tr{break-inside:avoid}.cv td.c{text-align:center}
+  @media screen{body{background:#888}table.page{margin:10px auto;box-shadow:0 2px 10px rgba(0,0,0,.3);background:#fff url(${abs('assets/letterhead-landscape.jpg')}) top/297mm 210mm no-repeat}.bg{display:none}}
+  </style></head><body onload="setTimeout(()=>print(),500)"><img class="bg" src="${abs('assets/letterhead-landscape.jpg')}" alt="">
+  <table class="page"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td>
+  <h1>SỔ THEO DÕI NGƯỜI BỆNH CHUYỂN VIỆN</h1><p class="c">Khoa Cấp cứu · Từ ngày ${esc(vnDate(f))} đến ngày ${esc(vnDate(t))} · Tổng số: <b>${L.length}</b> NB</p>
+  <div class="hot">HOTLINE CẤP CỨU: ${esc(HOT())}</div>
+  <table class="cv"><colgroup>${W.map(x=>`<col style="width:${x}%">`).join('')}</colgroup><thead><tr>${CV_HEAD.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+  </td></tr></tbody></table></body></html>`);w.document.close()}
 
 /* ===================== V.16: QR + chế độ chỉ Báo cáo trực ===================== */
 const REPORT_ONLY=new URLSearchParams(location.search).get('mode')==='report';

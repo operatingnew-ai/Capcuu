@@ -2,6 +2,7 @@
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| V.31 | 22/12/2026 | Kết cục: "Nhập viện" (gộp Nhập nội trú + Chuyển khoa) + chọn chuyên khoa. Phẫu thuật/Thủ thuật + ô tên. BN nội trú xếp cũ → mới, xem diễn biến các ngày trước (chỉ xem). Trang NB chuyển viện (lọc, nhập bổ sung, in PDF khổ ngang giấy tiêu đề SIG, khoá 24 giờ). Thêm assets/letterhead-landscape.jpg. |
 | V.30 | 22/12/2026 | Báo cáo trực: xem / In PDF / Word / Zalo được trước khi lưu; nút Hoàn tất & lưu dời xuống cuối. Đã lưu = khoá toàn bộ (thành phần trực, số liệu, BN cấp cứu, BN nội trú của ngày đó). Hạn sửa đến 12h00 ngày hôm sau. BN nội trú tính theo từng ngày (báo cáo đã lưu chụp lại danh sách BN nội trú); ngày ra mặc định = ngày hiện tại. |
 | V.29 | 20/12/2026 | Sửa nhận diện thuốc nguy cơ cao: dịch truyền đẳng trương (Ringer Lactat, NaCl 0,9%, Glucose 5–10%) không còn bị tô đậm; hoạt chất nhiều thành phần không bị quét theo luật KCl. KCl đậm đặc, NaCl ≥3%, Glucose ≥20%, Morphin… vẫn là nguy cơ cao. |
 | V.28 | 19/12/2026 | Toa thuốc (in/Word): cách dùng xuống dòng riêng dưới tên thuốc, chữ nhỏ hơn 1 cỡ, thụt vào 1cm. BN nội trú: thêm ô BS điều trị chính (bắt buộc, có gợi ý tên), in cạnh giờ vào viện. |
