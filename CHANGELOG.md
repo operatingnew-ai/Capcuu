@@ -2,6 +2,7 @@
 
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
+| V.30 | 22/12/2026 | Báo cáo trực: xem / In PDF / Word / Zalo được trước khi lưu; nút Hoàn tất & lưu dời xuống cuối. Đã lưu = khoá toàn bộ (thành phần trực, số liệu, BN cấp cứu, BN nội trú của ngày đó). Hạn sửa đến 12h00 ngày hôm sau. BN nội trú tính theo từng ngày (báo cáo đã lưu chụp lại danh sách BN nội trú); ngày ra mặc định = ngày hiện tại. |
 | V.29 | 20/12/2026 | Sửa nhận diện thuốc nguy cơ cao: dịch truyền đẳng trương (Ringer Lactat, NaCl 0,9%, Glucose 5–10%) không còn bị tô đậm; hoạt chất nhiều thành phần không bị quét theo luật KCl. KCl đậm đặc, NaCl ≥3%, Glucose ≥20%, Morphin… vẫn là nguy cơ cao. |
 | V.28 | 19/12/2026 | Toa thuốc (in/Word): cách dùng xuống dòng riêng dưới tên thuốc, chữ nhỏ hơn 1 cỡ, thụt vào 1cm. BN nội trú: thêm ô BS điều trị chính (bắt buộc, có gợi ý tên), in cạnh giờ vào viện. |
 | V.27 | 19/12/2026 | Form BN nội trú: sửa lỗi ô Mã BN đè ô giờ vào viện; thứ tự + dấu * giống BN cấp cứu (Mã BN/PID bắt buộc); Ngày ra dạng dd/mm/yyyy; ô ngày giờ tự xuống dòng khi màn hình hẹp. |
